@@ -62,7 +62,7 @@
 
   function freshState() {
     return {
-      version: 1,
+      version: 2,
       today: { date: todayKey(), items: [
         { id: uid(), text: 'Definir minhas 3 prioridades', done: false },
         { id: uid(), text: 'Beber água ao longo do dia', done: false }
@@ -71,7 +71,9 @@
       week: { start: weekStartKey(), selected: (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1), days: Array.from({length:7}, () => []) },
       care: { date: todayKey(), items: DEFAULT_CARE.map(x => ({...x, id: uid()})), cycles: 0, lastCycleDate: null },
       cats: { date: todayKey(), items: DEFAULT_CATS.map(x => ({...x, id: uid()})), photos: [] },
-      notes: ''
+      notes: '',
+      energy: { date: todayKey(), level: 'media' },
+      ui: { showAllTasks: false, lastVisit: todayKey() }
     };
   }
 
@@ -112,6 +114,10 @@
     if (typeof state.notes !== 'string') state.notes = '';
     if (!Array.isArray(state.cats.items)) state.cats.items = DEFAULT_CATS.map(x => ({...x, id: uid()}));
     if (!Array.isArray(state.cats.photos)) state.cats.photos = [];
+    if (!state.energy || state.energy.date !== todayKey()) state.energy = { date: todayKey(), level: (state.energy && state.energy.level) || 'media' };
+    if (!['baixa','media','alta'].includes(state.energy.level)) state.energy.level = 'media';
+    if (!state.ui) state.ui = { showAllTasks: false, lastVisit: todayKey() };
+    if (typeof state.ui.showAllTasks !== 'boolean') state.ui.showAllTasks = false;
     save();
   }
 
@@ -138,6 +144,13 @@
     document.getElementById('greetingQuote').textContent = '“' + QUOTES[dayOfYear % QUOTES.length] + '”';
   }
 
+  function energyLimit() {
+    return state.energy.level === 'baixa' ? 2 : state.energy.level === 'alta' ? 5 : 3;
+  }
+  function energyName() {
+    return state.energy.level === 'baixa' ? 'leve' : state.energy.level === 'alta' ? 'com energia' : 'ok';
+  }
+
   // --- Progress ring (today) ---
   function renderRing() {
     const total = state.today.items.length;
@@ -149,20 +162,64 @@
     document.getElementById('todoCount').textContent = `${done}/${total}`;
   }
 
+  function renderEnergy() {
+    const level = state.energy.level;
+    document.querySelectorAll('.energy-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.energy === level);
+    });
+    document.getElementById('energyLabel').textContent = energyName();
+    const hint = document.getElementById('energyHint');
+    const total = state.today.items.length;
+    const limit = energyLimit();
+    if (total > limit && !state.ui.showAllTasks) {
+      hint.textContent = `Mostrando ${limit} de ${total} coisinhas — no ritmo de um dia ${energyName()}.`;
+    } else if (level === 'baixa') {
+      hint.textContent = 'Dia leve: foque só no que importa agora. O resto pode esperar.';
+    } else {
+      hint.textContent = '';
+    }
+  }
+
+  function renderFocus() {
+    const next = state.today.items.find(i => !i.done);
+    const el = document.getElementById('focusTask');
+    const status = document.getElementById('focusStatus');
+    if (!next) {
+      el.textContent = state.today.items.length ? 'Você já cuidou do que importava hoje. Orgulho de você. 💗' : 'Escolha uma coisinha lá embaixo ou despeje o que está na sua cabeça.';
+      status.textContent = state.today.items.length ? 'feito por hoje' : 'sem pressa';
+    } else {
+      el.textContent = next.text;
+      status.textContent = 'uma coisa de cada vez';
+    }
+  }
+
   // --- Today todos ---
   const todoList = document.getElementById('todoList');
   function renderTodos() {
-    if (state.today.items.length === 0) {
-      todoList.innerHTML = '<li class="empty-state">Nenhuma tarefa ainda. Comece leve ✨</li>';
+    const items = state.today.items;
+    const limit = energyLimit();
+    const visible = (!state.ui.showAllTasks && items.length > limit) ? items.slice(0, limit) : items;
+    if (items.length === 0) {
+      todoList.innerHTML = '<li class="empty-state">Nenhuma coisinha por aqui. Comece leve ✨</li>';
     } else {
-      todoList.innerHTML = state.today.items.map(item => `
+      todoList.innerHTML = visible.map(item => `
         <li class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
           <button class="check-btn" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}">${item.done ? '✓' : ''}</button>
           <span class="todo-text">${esc(item.text)}</span>
           <button class="del-btn" data-action="delete" aria-label="Remover">×</button>
         </li>`).join('');
     }
+    const moreWrap = document.getElementById('moreTasksWrap');
+    const moreBtn = document.getElementById('moreTasksBtn');
+    if (items.length > limit) {
+      moreWrap.hidden = false;
+      moreBtn.textContent = state.ui.showAllTasks ? 'Mostrar menos' : `Ver mais ${items.length - limit} coisinha${(items.length - limit) === 1 ? '' : 's'}`;
+    } else {
+      moreWrap.hidden = true;
+    }
     renderRing();
+    renderEnergy();
+    renderFocus();
   }
   todoList.addEventListener('click', (e) => {
     const btn = e.target.closest('button[data-action]');
@@ -183,6 +240,114 @@
     state.today.items.push({ id: uid(), text, done: false });
     input.value = ''; save(); renderTodos();
   });
+
+  document.getElementById('moreTasksBtn').addEventListener('click', () => {
+    state.ui.showAllTasks = !state.ui.showAllTasks;
+    save(); renderTodos();
+  });
+
+  // --- Energy ---
+  document.getElementById('energyRow').addEventListener('click', (e) => {
+    const btn = e.target.closest('.energy-btn');
+    if (!btn) return;
+    state.energy.level = btn.dataset.energy;
+    state.energy.date = todayKey();
+    state.ui.showAllTasks = false;
+    save(); renderTodos();
+  });
+
+  // --- Brain dump ---
+  document.getElementById('dumpBtn').addEventListener('click', () => {
+    const area = document.getElementById('dumpArea');
+    const lines = area.value.split(/\n+/).map(l => l.replace(/^[\s\-\*•\d.\)]+/, '').trim()).filter(Boolean);
+    if (!lines.length) return;
+    lines.forEach(text => { state.today.items.push({ id: uid(), text: text.slice(0, 80), done: false }); });
+    area.value = '';
+    state.ui.showAllTasks = false;
+    save(); renderTodos();
+    document.getElementById('focusCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  });
+  document.getElementById('dumpClearBtn').addEventListener('click', () => {
+    document.getElementById('dumpArea').value = '';
+  });
+
+  // --- Gentle timer ---
+  const TIMER_CIRC = 113.1;
+  let timerTotal = 10 * 60;
+  let timerRemaining = timerTotal;
+  let timerRunning = false;
+  let timerEndAt = null;
+  let timerInterval = null;
+
+  function fmtTime(s) {
+    s = Math.max(0, Math.round(s));
+    const m = Math.floor(s / 60);
+    const sec = s % 60;
+    return String(m).padStart(2,'0') + ':' + String(sec).padStart(2,'0');
+  }
+  function renderTimer() {
+    const pct = timerTotal > 0 ? (timerRemaining / timerTotal) : 0;
+    document.getElementById('timerFill').style.strokeDashoffset = TIMER_CIRC - (pct * TIMER_CIRC);
+    document.getElementById('timerText').textContent = fmtTime(timerRemaining);
+    const btn = document.getElementById('timerToggle');
+    btn.textContent = timerRunning ? 'Pausar' : (timerRemaining < timerTotal ? 'Continuar' : 'Começar');
+    document.getElementById('focusStatus').textContent = timerRunning ? 'no seu ritmo' : (timerRemaining === 0 ? 'pausa merecida' : 'sem pressa');
+  }
+  function stopTimerTick() { if (timerInterval) { clearInterval(timerInterval); timerInterval = null; } }
+  function tickTimer() {
+    if (!timerRunning || !timerEndAt) return;
+    timerRemaining = Math.max(0, (timerEndAt - Date.now()) / 1000);
+    if (timerRemaining <= 0) {
+      timerRemaining = 0;
+      timerRunning = false;
+      timerEndAt = null;
+      stopTimerTick();
+      const st = document.getElementById('focusStatus');
+      st.textContent = 'tempo concluído, com carinho';
+      try { if (navigator.vibrate) navigator.vibrate([80,60,80]); } catch(e) {}
+    }
+    renderTimer();
+  }
+  function startTimer() {
+    if (timerRemaining <= 0) timerRemaining = timerTotal;
+    timerEndAt = Date.now() + timerRemaining * 1000;
+    timerRunning = true;
+    stopTimerTick();
+    timerInterval = setInterval(tickTimer, 250);
+    renderTimer();
+  }
+  function pauseTimer() {
+    if (!timerRunning) return;
+    tickTimer();
+    timerRunning = false;
+    timerEndAt = null;
+    stopTimerTick();
+    renderTimer();
+  }
+  function resetTimer() {
+    timerRunning = false;
+    timerEndAt = null;
+    stopTimerTick();
+    timerRemaining = timerTotal;
+    renderTimer();
+  }
+  document.getElementById('timerToggle').addEventListener('click', () => {
+    if (timerRunning) pauseTimer(); else startTimer();
+  });
+  document.getElementById('timerReset').addEventListener('click', resetTimer);
+  document.getElementById('timerPresets').addEventListener('click', (e) => {
+    const btn = e.target.closest('.chip-btn[data-min]');
+    if (!btn) return;
+    const min = Number(btn.dataset.min);
+    timerTotal = min * 60;
+    timerRemaining = timerTotal;
+    timerRunning = false;
+    timerEndAt = null;
+    stopTimerTick();
+    document.querySelectorAll('#timerPresets .chip-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderTimer();
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && timerRunning) tickTimer(); });
 
   // --- Water ---
   const WATER_GOAL = 8;
@@ -511,12 +676,28 @@
     });
   }
 
+  function renderWelcomeBack() {
+    const el = document.getElementById('welcomeBack');
+    const last = state.ui.lastVisit;
+    const now = todayKey();
+    if (last && last !== now) {
+      el.hidden = false;
+      el.textContent = 'Que bom te ver por aqui. Sem pressa: comece por uma coisinha só. 💗';
+    } else {
+      el.hidden = true;
+    }
+    state.ui.lastVisit = now;
+    save();
+  }
+
   // --- Init ---
   renderGreeting();
+  renderWelcomeBack();
   renderTodos();
   renderWater();
   renderWeek();
   renderCare();
   renderCats();
   renderCatPhotos();
+  renderTimer();
 })();
