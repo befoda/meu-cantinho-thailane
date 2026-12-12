@@ -51,6 +51,9 @@
       <button class="tab" data-tab="gatos" aria-selected="false">
         <span class="tab-icon" aria-hidden="true">🐱</span><span class="tab-label">Gatinhos</span>
       </button>
+      <button class="tab" data-tab="sugestoes" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">💡</span><span class="tab-label">Sugestões</span>
+      </button>
     </nav>
 
     <!-- HOJE -->
@@ -199,6 +202,39 @@
           <button class="btn-add" type="submit" aria-label="Adicionar">+</button>
         </form>
       </div>
+
+      <div class="card" id="calendarCard">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Datas pontuais</p>
+            <h2 class="card-title" id="calendarTitle">Dezembro 2026</h2>
+          </div>
+          <div class="calendar-nav">
+            <button class="btn-ghost btn-tiny" id="calPrev" type="button" aria-label="Mês anterior">‹</button>
+            <button class="btn-ghost btn-tiny" id="calToday" type="button">Hoje</button>
+            <button class="btn-ghost btn-tiny" id="calNext" type="button" aria-label="Próximo mês">›</button>
+          </div>
+        </div>
+        <p class="muted">Consultas, aniversários, lembretes de datas. A rotina da semana fica na grade acima.</p>
+        <div class="calendar-weekdays" aria-hidden="true">
+          <span>Dom</span><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+        <div class="calendar-day-editor">
+          <div class="card-head" style="margin-top:14px;">
+            <div>
+              <p class="card-eyebrow">Dia escolhido</p>
+              <h3 class="card-title" id="calDayTitle">Hoje</h3>
+            </div>
+            <span class="pill" id="calDayCount">0/0</span>
+          </div>
+          <ul class="todo-list" id="calDayList"></ul>
+          <form class="add-row" id="calForm" autocomplete="off">
+            <input class="input" id="calInput" type="text" placeholder="Adicionar algo para este dia..." maxlength="80" />
+            <button class="btn-add" type="submit" aria-label="Adicionar">+</button>
+          </form>
+        </div>
+      </div>
     </section>
 
     <!-- AUTOCUIDADO -->
@@ -296,6 +332,39 @@
         <p class="muted small-note" id="catPhotoHint"></p>
       </div>
     </section>
+
+    <!-- SUGESTÕES -->
+    <section class="panel" id="panel-sugestoes">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Sua voz</p>
+            <h2 class="card-title">O que você gostaria aqui?</h2>
+          </div>
+          <span class="pill pill-rose">ideias</span>
+        </div>
+        <p class="muted">Escreva o que faria o cantinho ficar mais a sua cara. A ideia vai direto para o Bernardo.</p>
+        <textarea class="notes-area" id="suggestionText" placeholder="Ex: queria um espaço para os meus estudos...&#10;ou um lembrete do remédio..." rows="4"></textarea>
+        <div class="suggestion-actions">
+          <button type="button" class="btn-primary-soft" id="suggestionEmail">Enviar por e-mail</button>
+          <button type="button" class="btn-ghost" id="suggestionWhatsapp">Enviar no WhatsApp</button>
+          <button type="button" class="btn-ghost" id="suggestionCopy">Copiar</button>
+        </div>
+        <p class="muted small-note" id="suggestionMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="card card-soft">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Guardadas</p>
+            <h2 class="card-title">Ideias que você já mandou</h2>
+          </div>
+          <span class="pill" id="suggestionCount">0</span>
+        </div>
+        <p class="muted">Ficam salvas aqui para você lembrar. As enviadas também chegam no Bernardo.</p>
+        <ul class="suggestion-list" id="suggestionList"></ul>
+      </div>
+    </section>
     </main>
 
     <footer class="footer">
@@ -355,6 +424,7 @@
           <label class="toggle-row"><span>🌸 Cuidados</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="autocuidado" /></label>
           <label class="toggle-row"><span>📝 Notas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="notas" /></label>
           <label class="toggle-row"><span>🐱 Gatinhos</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="gatos" /></label>
+          <label class="toggle-row"><span>💡 Sugestões</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="sugestoes" /></label>
         </div>
       </div>
 
