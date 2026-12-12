@@ -73,6 +73,8 @@
       cats: { date: todayKey(), items: DEFAULT_CATS.map(x => ({...x, id: uid()})), photos: [] },
       notes: '',
       energy: { date: todayKey(), level: 'media' },
+      calendar: { month: todayKey().slice(0,7), selected: todayKey(), byDate: {} },
+      suggestions: [],
       ui: { showAllTasks: false, lastVisit: todayKey() }
     };
   }
@@ -118,6 +120,11 @@
     if (!['baixa','media','alta'].includes(state.energy.level)) state.energy.level = 'media';
     if (!state.ui) state.ui = { showAllTasks: false, lastVisit: todayKey() };
     if (typeof state.ui.showAllTasks !== 'boolean') state.ui.showAllTasks = false;
+    if (!state.calendar || typeof state.calendar !== 'object') state.calendar = { month: todayKey().slice(0,7), selected: todayKey(), byDate: {} };
+    if (!state.calendar.byDate || typeof state.calendar.byDate !== 'object') state.calendar.byDate = {};
+    if (typeof state.calendar.month !== 'string' || !/^\d{4}-\d{2}$/.test(state.calendar.month)) state.calendar.month = todayKey().slice(0,7);
+    if (typeof state.calendar.selected !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(state.calendar.selected)) state.calendar.selected = todayKey();
+    if (!Array.isArray(state.suggestions)) state.suggestions = [];
     save();
   }
 
@@ -443,6 +450,124 @@
     save(); renderWeek();
   });
 
+  // --- Calendar (datas pontuais) ---
+  const calendarGrid = document.getElementById('calendarGrid');
+  const calDayList = document.getElementById('calDayList');
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function keyFromParts(y,m,d){ return `${y}-${pad2(m)}-${pad2(d)}`; }
+  function monthLabel(ym){
+    const [y,m] = ym.split('-').map(Number);
+    const d = new Date(y, m-1, 1);
+    const out = d.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+    return out.charAt(0).toUpperCase() + out.slice(1);
+  }
+  function dayLabel(key){
+    const [y,m,d] = key.split('-').map(Number);
+    return new Date(y, m-1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+  }
+  function renderCalendar(){
+    const cal = state.calendar;
+    const [y,m] = cal.month.split('-').map(Number);
+    document.getElementById('calendarTitle').textContent = monthLabel(cal.month);
+    const first = new Date(y, m-1, 1);
+    const startOffset = first.getDay();
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const prevDays = new Date(y, m-1, 0).getDate();
+    const cells = [];
+    for (let i = startOffset - 1; i >= 0; i--) {
+      const d = prevDays - i;
+      const prev = new Date(y, m-2, d);
+      cells.push({ key: keyFromParts(prev.getFullYear(), prev.getMonth()+1, d), day: d, other: true });
+    }
+    for (let d = 1; d <= daysInMonth; d++) cells.push({ key: keyFromParts(y, m, d), day: d, other: false });
+    let nextDay = 1;
+    while (cells.length % 7 !== 0) {
+      const next = new Date(y, m, nextDay);
+      cells.push({ key: keyFromParts(next.getFullYear(), next.getMonth()+1, nextDay), day: nextDay, other: true });
+      nextDay++;
+    }
+    const today = todayKey();
+    calendarGrid.innerHTML = cells.map(({key, day, other}) => {
+      const items = state.calendar.byDate[key] || [];
+      const total = items.length;
+      const done = items.filter(i => i.done).length;
+      const cls = ['cal-day'];
+      if (other) cls.push('other');
+      if (key === today) cls.push('today');
+      if (key === cal.selected) cls.push('selected');
+      if (total > 0) cls.push('has-items');
+      if (total > 0 && done === total) cls.push('all-done');
+      return `<button type="button" class="${cls.join(' ')}" data-date="${key}" aria-label="${dayLabel(key)}">${day}</button>`;
+    }).join('');
+    renderCalDayEditor();
+  }
+  function renderCalDayEditor(){
+    const key = state.calendar.selected;
+    document.getElementById('calDayTitle').textContent = dayLabel(key);
+    const items = state.calendar.byDate[key] || [];
+    const done = items.filter(i => i.done).length;
+    document.getElementById('calDayCount').textContent = `${done}/${items.length}`;
+    if (items.length === 0) {
+      calDayList.innerHTML = '<li class="empty-state">Nada para este dia. Se quiser, adicione uma data importante.</li>';
+    } else {
+      calDayList.innerHTML = items.map(item => `
+        <li class="todo-item ${item.done ? 'done' : ''}" data-id="${item.id}">
+          <button class="check-btn" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}">${item.done ? '✓' : ''}</button>
+          <span class="todo-text">${esc(item.text)}</span>
+          <button class="del-btn" data-action="delete" aria-label="Remover">×</button>
+        </li>`).join('');
+    }
+  }
+  calendarGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('.cal-day[data-date]');
+    if (!btn) return;
+    const key = btn.dataset.date;
+    state.calendar.selected = key;
+    state.calendar.month = key.slice(0,7);
+    save(); renderCalendar();
+  });
+  document.getElementById('calPrev').addEventListener('click', () => {
+    const [y,m] = state.calendar.month.split('-').map(Number);
+    const d = new Date(y, m-2, 1);
+    state.calendar.month = `${d.getFullYear()}-${pad2(d.getMonth()+1)}`;
+    if (!state.calendar.selected.startsWith(state.calendar.month)) state.calendar.selected = `${state.calendar.month}-01`;
+    save(); renderCalendar();
+  });
+  document.getElementById('calNext').addEventListener('click', () => {
+    const [y,m] = state.calendar.month.split('-').map(Number);
+    const d = new Date(y, m, 1);
+    state.calendar.month = `${d.getFullYear()}-${pad2(d.getMonth()+1)}`;
+    if (!state.calendar.selected.startsWith(state.calendar.month)) state.calendar.selected = `${state.calendar.month}-01`;
+    save(); renderCalendar();
+  });
+  document.getElementById('calToday').addEventListener('click', () => {
+    state.calendar.month = todayKey().slice(0,7);
+    state.calendar.selected = todayKey();
+    save(); renderCalendar();
+  });
+  calDayList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const li = btn.closest('.todo-item');
+    const key = state.calendar.selected;
+    const items = state.calendar.byDate[key] || [];
+    const item = items.find(i => i.id === li.dataset.id);
+    if (!item) return;
+    if (btn.dataset.action === 'toggle') item.done = !item.done;
+    if (btn.dataset.action === 'delete') state.calendar.byDate[key] = items.filter(i => i.id !== item.id);
+    save(); renderCalendar();
+  });
+  document.getElementById('calForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('calInput');
+    const text = input.value.trim();
+    if (!text) return;
+    const key = state.calendar.selected;
+    if (!Array.isArray(state.calendar.byDate[key])) state.calendar.byDate[key] = [];
+    state.calendar.byDate[key].push({ id: uid(), text, done: false });
+    input.value = ''; save(); renderCalendar();
+  });
+
   // --- Care ---
   const careList = document.getElementById('careList');
   function renderCare() {
@@ -700,7 +825,7 @@
     reading: false,
     reduceMotion: null, // null = follow system
     contrast: false,
-    tabs: { hoje: true, semana: true, autocuidado: true, notas: true, gatos: true }
+    tabs: { hoje: true, semana: true, autocuidado: true, notas: true, gatos: true, sugestoes: true }
   };
   function loadSettings() {
     try {
@@ -741,7 +866,7 @@
     if (footer) footer.textContent = `Meu Cantinho · feito para ${name}`;
 
     // tabs visibility
-    const tabKeys = ['semana','autocuidado','notas','gatos'];
+    const tabKeys = ['semana','autocuidado','notas','gatos','sugestoes'];
     let visibleCount = 1; // hoje
     tabKeys.forEach(k => { if (settings.tabs[k]) visibleCount++; });
     if (visibleCount === 0) settings.tabs.hoje = true;
@@ -894,6 +1019,81 @@
     window.location.reload();
   });
 
+  // --- Suggestions ---
+  const suggestionText = document.getElementById('suggestionText');
+  const suggestionList = document.getElementById('suggestionList');
+  const suggestionMsg = document.getElementById('suggestionMsg');
+  function suggestionMessage(text){
+    const name = (settings.name || 'Thailane').trim() || 'Thailane';
+    return `Sugestão para o Meu Cantinho (de ${name}):\n\n${text}`;
+  }
+  function renderSuggestions(){
+    const list = state.suggestions || [];
+    document.getElementById('suggestionCount').textContent = list.length;
+    if (list.length === 0) {
+      suggestionList.innerHTML = '<li class="suggestion-empty">Nenhuma ideia guardada ainda. A primeira pode ser sua.</li>';
+      return;
+    }
+    suggestionList.innerHTML = list.map(s => `
+      <li class="suggestion-item" data-id="${s.id}">
+        <span class="suggestion-text">${esc(s.text)}</span>
+        <span class="suggestion-date">${esc(s.date || '')}</span>
+        <button class="del-btn" data-action="del-suggestion" aria-label="Remover ideia">×</button>
+      </li>`).join('');
+  }
+  function saveSuggestion(){
+    const text = suggestionText.value.trim();
+    if (!text) { suggestionMsg.textContent = 'Escreva sua ideia primeiro. 💡'; return null; }
+    state.suggestions = state.suggestions || [];
+    let entry = state.suggestions.find(s => s.text === text && s.date === todayKey());
+    if (!entry) {
+      entry = { id: uid(), text, date: todayKey(), name: settings.name || '' };
+      state.suggestions.unshift(entry);
+      save(); renderSuggestions();
+    }
+    return entry;
+  }
+  function copyText(text){
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
+    } catch(e) {}
+    return new Promise((resolve, reject) => {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy'); ta.remove(); resolve();
+      } catch(err) { reject(err); }
+    });
+  }
+  document.getElementById('suggestionEmail').addEventListener('click', () => {
+    const entry = saveSuggestion(); if (!entry) return;
+    const subject = encodeURIComponent('Sugestão para o Meu Cantinho');
+    const body = encodeURIComponent(suggestionMessage(entry.text));
+    window.location.href = `mailto:besuzartsantos@gmail.com?subject=${subject}&body=${body}`;
+    suggestionMsg.textContent = 'Abrindo seu e-mail. Confirme o envio por lá. 💌';
+  });
+  document.getElementById('suggestionWhatsapp').addEventListener('click', () => {
+    const entry = saveSuggestion(); if (!entry) return;
+    const url = `https://wa.me/?text=${encodeURIComponent(suggestionMessage(entry.text))}`;
+    window.open(url, '_blank');
+    suggestionMsg.textContent = 'Abrindo o WhatsApp. Escolha o Bernardo e confirme o envio.';
+  });
+  document.getElementById('suggestionCopy').addEventListener('click', async () => {
+    const entry = saveSuggestion(); if (!entry) return;
+    try { await copyText(suggestionMessage(entry.text)); suggestionMsg.textContent = 'Copiado! Cole no WhatsApp ou onde quiser.'; }
+    catch(e) { suggestionMsg.textContent = 'Não consegui copiar. Selecione o texto e copie manualmente.'; }
+  });
+  suggestionList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action="del-suggestion"]');
+    if (!btn) return;
+    const li = btn.closest('[data-id]');
+    if (!li) return;
+    if (!confirm('Remover esta ideia guardada?')) return;
+    state.suggestions = (state.suggestions || []).filter(s => s.id !== li.dataset.id);
+    save(); renderSuggestions();
+  });
+
   // follow system reduced motion when user hasn't chosen explicitly
   try {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -908,8 +1108,10 @@
   renderTodos();
   renderWater();
   renderWeek();
+  renderCalendar();
   renderCare();
   renderCats();
   renderCatPhotos();
+  renderSuggestions();
   renderTimer();
 })();
