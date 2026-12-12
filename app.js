@@ -690,7 +690,219 @@
     save();
   }
 
+  // --- Settings / personalization ---
+  const SETTINGS_KEY = 'meu-cantinho-settings-v1';
+  const DEFAULT_SETTINGS = {
+    v: 1,
+    name: '',
+    theme: 'rose',
+    font: 'normal',
+    reading: false,
+    reduceMotion: null, // null = follow system
+    contrast: false,
+    tabs: { hoje: true, semana: true, autocuidado: true, notas: true, gatos: true }
+  };
+  function loadSettings() {
+    try {
+      const raw = localStorage.getItem(SETTINGS_KEY);
+      if (!raw) return { ...DEFAULT_SETTINGS, tabs: { ...DEFAULT_SETTINGS.tabs } };
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object') throw new Error('bad');
+      const merged = { ...DEFAULT_SETTINGS, ...parsed, tabs: { ...DEFAULT_SETTINGS.tabs, ...(parsed.tabs || {}) } };
+      if (!['rose','lavanda','pessego','noite'].includes(merged.theme)) merged.theme = 'rose';
+      if (!['normal','grande','maior'].includes(merged.font)) merged.font = 'normal';
+      merged.tabs.hoje = true; // always visible
+      return merged;
+    } catch {
+      return { ...DEFAULT_SETTINGS, tabs: { ...DEFAULT_SETTINGS.tabs } };
+    }
+  }
+  let settings = loadSettings();
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch(e) { /* ignore */ }
+  }
+  function systemPrefersReducedMotion() {
+    try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
+  }
+  function applySettings() {
+    const body = document.body;
+    body.dataset.theme = settings.theme || 'rose';
+    if (settings.font && settings.font !== 'normal') body.dataset.font = settings.font; else delete body.dataset.font;
+    if (settings.reading) body.dataset.reading = 'comfort'; else delete body.dataset.reading;
+    const reduce = settings.reduceMotion === null ? systemPrefersReducedMotion() : !!settings.reduceMotion;
+    if (reduce) body.dataset.motion = 'reduced'; else delete body.dataset.motion;
+    if (settings.contrast) body.dataset.contrast = 'high'; else delete body.dataset.contrast;
+
+    // name
+    const name = (settings.name || '').trim() || 'Thailane';
+    const heroName = document.getElementById('heroName');
+    if (heroName) heroName.textContent = name;
+    const footer = document.getElementById('footerText');
+    if (footer) footer.textContent = `Meu Cantinho · feito para ${name}`;
+
+    // tabs visibility
+    const tabKeys = ['semana','autocuidado','notas','gatos'];
+    let visibleCount = 1; // hoje
+    tabKeys.forEach(k => { if (settings.tabs[k]) visibleCount++; });
+    if (visibleCount === 0) settings.tabs.hoje = true;
+    tabs.forEach(tab => {
+      const key = tab.dataset.tab;
+      const show = key === 'hoje' ? true : !!settings.tabs[key];
+      tab.style.display = show ? '' : 'none';
+    });
+    // if current active tab hidden, go to hoje
+    const activeTab = tabs.find(t => t.classList.contains('active'));
+    if (activeTab && activeTab.style.display === 'none') {
+      tabs.forEach(t => { const on = t.dataset.tab === 'hoje'; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true':'false'); });
+      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-hoje'));
+    }
+  }
+
+  function syncSettingsUI() {
+    const nameInput = document.getElementById('setName');
+    if (nameInput) nameInput.value = settings.name || '';
+    document.querySelectorAll('#themeChoices .choice-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.theme === settings.theme));
+    document.querySelectorAll('#fontChoices .choice-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.font === settings.font));
+    const dys = document.getElementById('setDyslexia'); if (dys) dys.checked = !!settings.reading;
+    const motion = document.getElementById('setMotion'); if (motion) motion.checked = (settings.reduceMotion === null ? systemPrefersReducedMotion() : !!settings.reduceMotion);
+    const contrast = document.getElementById('setContrast'); if (contrast) contrast.checked = !!settings.contrast;
+    document.querySelectorAll('.tab-toggle').forEach(cb => {
+      const key = cb.dataset.tabtoggle;
+      cb.checked = key === 'hoje' ? true : !!settings.tabs[key];
+    });
+  }
+
+  function openSettings() {
+    syncSettingsUI();
+    const ov = document.getElementById('settingsOverlay');
+    ov.classList.add('open');
+    ov.setAttribute('aria-hidden', 'false');
+  }
+  function closeSettings() {
+    const ov = document.getElementById('settingsOverlay');
+    ov.classList.remove('open');
+    ov.setAttribute('aria-hidden', 'true');
+  }
+  document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+  document.getElementById('closeSettingsBtn').addEventListener('click', closeSettings);
+  document.getElementById('settingsOverlay').addEventListener('click', (e) => {
+    if (e.target.id === 'settingsOverlay') closeSettings();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSettings(); });
+
+  document.getElementById('setName').addEventListener('input', (e) => {
+    settings.name = e.target.value.slice(0,24);
+    saveSettings(); applySettings();
+  });
+  document.getElementById('themeChoices').addEventListener('click', (e) => {
+    const btn = e.target.closest('.choice-btn[data-theme]'); if (!btn) return;
+    settings.theme = btn.dataset.theme; saveSettings(); applySettings(); syncSettingsUI();
+  });
+  document.getElementById('fontChoices').addEventListener('click', (e) => {
+    const btn = e.target.closest('.choice-btn[data-font]'); if (!btn) return;
+    settings.font = btn.dataset.font; saveSettings(); applySettings(); syncSettingsUI();
+  });
+  document.getElementById('setDyslexia').addEventListener('change', (e) => { settings.reading = !!e.target.checked; saveSettings(); applySettings(); });
+  document.getElementById('setMotion').addEventListener('change', (e) => { settings.reduceMotion = !!e.target.checked; saveSettings(); applySettings(); });
+  document.getElementById('setContrast').addEventListener('change', (e) => { settings.contrast = !!e.target.checked; saveSettings(); applySettings(); });
+
+  document.querySelectorAll('.tab-toggle').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const key = cb.dataset.tabtoggle;
+      if (key === 'hoje') { cb.checked = true; return; }
+      settings.tabs[key] = !!cb.checked;
+      // ensure at least one tab visible besides hoje is not required, but hoje always on
+      const any = ['semana','autocuidado','notas','gatos'].some(k => settings.tabs[k]);
+      // if none selected, keep hoje (already forced) — that's fine
+      saveSettings(); applySettings();
+    });
+  });
+
+  function setSettingsMsg(msg) {
+    const el = document.getElementById('settingsMsg');
+    if (el) el.textContent = msg || '';
+  }
+
+  function downloadBlob(filename, content, type) {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 500);
+  }
+
+  document.getElementById('exportBtn').addEventListener('click', () => {
+    try {
+      const payload = {
+        app: 'meu-cantinho',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        settings: settings,
+        state: state
+      };
+      const name = (settings.name || 'meu-cantinho').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'meu-cantinho';
+      downloadBlob(`${name}-copia-${todayKey()}.json`, JSON.stringify(payload, null, 2), 'application/json');
+      setSettingsMsg('Cópia guardada. Guarde esse arquivo num lugar seguro.');
+    } catch (err) {
+      setSettingsMsg('Não consegui criar a cópia agora.');
+    }
+  });
+
+  document.getElementById('importInput').addEventListener('change', async (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { setSettingsMsg('Esse arquivo é grande demais.'); return; }
+    if (!confirm('Trazer essa cópia vai substituir o que está neste aparelho. Quer continuar?')) return;
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      if (!data || typeof data !== 'object') throw new Error('formato');
+      // accept either {state, settings} or raw state
+      const incomingState = data.state && typeof data.state === 'object' ? data.state : (data.today ? data : null);
+      const incomingSettings = data.settings && typeof data.settings === 'object' ? data.settings : null;
+      if (!incomingState) throw new Error('sem dados');
+      // basic validation
+      if (!incomingState.today || !incomingState.care || !incomingState.week) throw new Error('incompleto');
+      // backup current before overwrite
+      try {
+        const backup = { app:'meu-cantinho', version:1, exportedAt:new Date().toISOString(), settings, state };
+        localStorage.setItem('meu-cantinho-backup-before-import', JSON.stringify(backup));
+      } catch(err) { /* best effort */ }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(incomingState));
+      if (incomingSettings) {
+        const merged = { ...DEFAULT_SETTINGS, ...incomingSettings, tabs: { ...DEFAULT_SETTINGS.tabs, ...(incomingSettings.tabs||{}) } };
+        merged.tabs.hoje = true;
+        localStorage.setItem(SETTINGS_KEY, JSON.stringify(merged));
+      }
+      setSettingsMsg('Cópia trazida com carinho. Vou atualizar...');
+      setTimeout(() => window.location.reload(), 500);
+    } catch (err) {
+      setSettingsMsg('Não consegui ler essa cópia. Confira se é um arquivo do Meu Cantinho.');
+    }
+  });
+
+  document.getElementById('resetAllBtn').addEventListener('click', () => {
+    if (!confirm('Isso vai apagar suas tarefas, notas, fotos e ajustes deste aparelho. Quer continuar?')) return;
+    if (!confirm('Última confirmação: apagar tudo mesmo?')) return;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(SETTINGS_KEY);
+      localStorage.removeItem('meu-cantinho-backup-before-import');
+    } catch(e) {}
+    window.location.reload();
+  });
+
+  // follow system reduced motion when user hasn't chosen explicitly
+  try {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => { if (settings.reduceMotion === null) applySettings(); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange); else if (mq.addListener) mq.addListener(onChange);
+  } catch(e) {}
+
   // --- Init ---
+  applySettings();
   renderGreeting();
   renderWelcomeBack();
   renderTodos();
