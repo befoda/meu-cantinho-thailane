@@ -45,6 +45,9 @@
       <button class="tab" data-tab="notas" aria-selected="false">
         <span class="tab-icon" aria-hidden="true">📝</span><span class="tab-label">Notas</span>
       </button>
+      <button class="tab" data-tab="gatos" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">🐱</span><span class="tab-label">Gatinhos</span>
+      </button>
     </nav>
 
     <!-- HOJE -->
@@ -181,6 +184,43 @@
         <p class="message-eyebrow">um recadinho</p>
         <p class="message-text">"Que você nunca esqueça de cuidar de você com a mesma dedicação que cuida de tudo ao seu redor."</p>
         <p class="message-sign">— com carinho, Bernardo</p>
+      </div>
+    </section>
+
+    <!-- GATINHOS -->
+    <section class="panel" id="panel-gatos">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Meus bichinhos</p>
+            <h2 class="card-title">Cuidar dos gatinhos</h2>
+          </div>
+          <span class="pill" id="catCount">0/0</span>
+        </div>
+        <p class="muted">Marque os cuidados de hoje dos seus gatos. O que você fizer fica salvo.</p>
+        <div class="care-progress">
+          <div class="care-progress-bar"><div class="care-progress-fill" id="catFill"></div></div>
+          <span class="care-progress-text" id="catPercent">0%</span>
+        </div>
+        <ul class="care-list" id="catList"></ul>
+        <form class="add-row" id="catForm" autocomplete="off">
+          <input class="input" id="catInput" type="text" placeholder="Adicionar um cuidado..." maxlength="60" />
+          <button class="btn-add" type="submit" aria-label="Adicionar cuidado">+</button>
+        </form>
+      </div>
+
+      <div class="card card-soft">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Álbum</p>
+            <h2 class="card-title">Fotos dos gatinhos</h2>
+          </div>
+          <label class="btn-ghost btn-photo" for="catPhotoInput">+ Foto</label>
+          <input id="catPhotoInput" type="file" accept="image/*" multiple hidden />
+        </div>
+        <p class="muted">Guarde aqui as fotos mais fofas. Elas ficam salvas só neste aparelho.</p>
+        <div class="photo-grid" id="catPhotos"></div>
+        <p class="muted small-note" id="catPhotoHint"></p>
       </div>
     </section>
     </main>
