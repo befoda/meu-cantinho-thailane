@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#d46a8c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="description" content="Meu Cantinho — organização do dia a dia, feita com carinho." />
+  <title>Meu Cantinho</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-blobs" aria-hidden="true">
+    <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+  </div>
+
+  <div class="app">
+    <header class="hero">
+      <p class="eyebrow">feito com carinho para você</p>
+      <h1 class="hero-title">Meu Cantinho <span class="hero-spark" aria-hidden="true">✦</span></h1>
+      <p class="hero-sub">Um lugar leve para organizar o seu dia, seus cuidados e seus planos.</p>
+      <div class="dedication">
+        <span class="dedication-heart" aria-hidden="true">♥</span>
+        <span>Para <strong>Thailane</strong>, com amor.</span>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Seções">
+      <button class="tab active" data-tab="hoje" aria-selected="true">
+        <span class="tab-icon" aria-hidden="true">☀️</span><span class="tab-label">Hoje</span>
+      </button>
+      <button class="tab" data-tab="semana" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">🗓️</span><span class="tab-label">Semana</span>
+      </button>
+      <button class="tab" data-tab="autocuidado" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">🌸</span><span class="tab-label">Cuidados</span>
+      </button>
+      <button class="tab" data-tab="notas" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">📝</span><span class="tab-label">Notas</span>
+      </button>
+    </nav>
+
+    <!-- HOJE -->
+    <main>
+    <section class="panel active" id="panel-hoje">
+      <div class="greeting-card card">
+        <div class="greeting-top">
+          <div>
+            <p class="greeting-label" id="greetingLabel">Bom dia</p>
+            <h2 class="greeting-date" id="greetingDate"></h2>
+          </div>
+          <div class="progress-ring-wrap" aria-label="Progresso do dia">
+            <svg class="progress-ring" viewBox="0 0 44 44">
+              <circle class="ring-bg" cx="22" cy="22" r="18"/>
+              <circle class="ring-fill" id="ringFill" cx="22" cy="22" r="18"/>
+            </svg>
+            <span class="ring-text" id="ringText">0%</span>
+          </div>
+        </div>
+        <p class="greeting-quote" id="greetingQuote"></p>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Foco do dia</p>
+            <h2 class="card-title">Minhas prioridades</h2>
+          </div>
+          <span class="pill" id="todoCount">0/0</span>
+        </div>
+        <ul class="todo-list" id="todoList"></ul>
+        <form class="add-row" id="todoForm" autocomplete="off">
+          <input class="input" id="todoInput" type="text" placeholder="Adicionar uma tarefa..." maxlength="80" />
+          <button class="btn-add" type="submit" aria-label="Adicionar tarefa">+</button>
+        </form>
+      </div>
+
+      <div class="card card-soft">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Bem-estar</p>
+            <h2 class="card-title">Água de hoje</h2>
+          </div>
+          <span class="pill pill-rose" id="waterCount">0 copos</span>
+        </div>
+        <div class="water-cups" id="waterCups" aria-label="Copos de água"></div>
+        <p class="muted small-note">Toque nos copos para registrar. Meta: 8 copos.</p>
+      </div>
+    </section>
+
+    <!-- SEMANA -->
+    <section class="panel" id="panel-semana">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Visão geral</p>
+            <h2 class="card-title">Minha semana</h2>
+          </div>
+          <button class="btn-ghost" id="clearWeekBtn" type="button">Limpar</button>
+        </div>
+        <p class="muted">Toque em um dia para planejar. O que você marcar fica salvo.</p>
+        <div class="week-grid" id="weekGrid"></div>
+      </div>
+
+      <div class="card" id="dayEditorCard">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Planejamento</p>
+            <h2 class="card-title" id="dayEditorTitle">Segunda</h2>
+          </div>
+          <span class="pill" id="dayCount">0/0</span>
+        </div>
+        <ul class="todo-list" id="dayList"></ul>
+        <form class="add-row" id="dayForm" autocomplete="off">
+          <input class="input" id="dayInput" type="text" placeholder="Adicionar algo para este dia..." maxlength="80" />
+          <button class="btn-add" type="submit" aria-label="Adicionar">+</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- AUTOCUIDADO -->
+    <section class="panel" id="panel-autocuidado">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Rotina de amor-próprio</p>
+            <h2 class="card-title">Meus cuidados</h2>
+          </div>
+          <span class="pill" id="careCount">0/0</span>
+        </div>
+        <p class="muted">Pequenos hábitos que fazem diferença. Marque o que você fez hoje.</p>
+        <div class="care-progress">
+          <div class="care-progress-bar"><div class="care-progress-fill" id="careFill"></div></div>
+          <span class="care-progress-text" id="carePercent">0%</span>
+        </div>
+        <ul class="care-list" id="careList"></ul>
+        <form class="add-row" id="careForm" autocomplete="off">
+          <input class="input" id="careInput" type="text" placeholder="Adicionar um cuidado..." maxlength="60" />
+          <button class="btn-add" type="submit" aria-label="Adicionar cuidado">+</button>
+        </form>
+      </div>
+
+      <div class="card card-soft">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Seu ritmo</p>
+            <h2 class="card-title">Ciclos de cuidado</h2>
+          </div>
+          <span class="pill pill-rose" id="cycleBadge">0 ciclos</span>
+        </div>
+        <p class="muted">Toda vez que você completa todos os cuidados, um ciclo é contado. Sem cobrança, só celebração.</p>
+        <div class="cycle-row">
+          <div class="cycle-hearts" id="cycleHearts" aria-label="Ciclos concluídos"></div>
+          <button class="btn-ghost" id="resetCareBtn" type="button">Recomeçar dia</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOTAS -->
+    <section class="panel" id="panel-notas">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Seu espaço</p>
+            <h2 class="card-title">Anotações</h2>
+          </div>
+          <span class="pill" id="noteSaved">salvo</span>
+        </div>
+        <p class="muted">Escreva o que quiser: listas, lembretes, ideias, sentimentos. Fica salvo só aqui no seu celular.</p>
+        <textarea class="notes-area" id="notesArea" placeholder="Escreva aqui..." rows="12"></textarea>
+      </div>
+
+      <div class="card card-message">
+        <p class="message-eyebrow">um recadinho</p>
+        <p class="message-text">"Que você nunca esqueça de cuidar de você com a mesma dedicação que cuida de tudo ao seu redor."</p>
+        <p class="message-sign">— com carinho, Bernardo</p>
+      </div>
+    </section>
+    </main>
+
+    <footer class="footer">
+      <p>Meu Cantinho · feito para a Thailane</p>
+      <button class="btn-ghost btn-tiny" id="installBtn" type="button" hidden>Instalar app</button>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
