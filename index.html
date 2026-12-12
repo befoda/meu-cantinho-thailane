@@ -68,6 +68,72 @@
           </div>
         </div>
         <p class="greeting-quote" id="greetingQuote"></p>
+        <p class="welcome-back" id="welcomeBack" hidden></p>
+      </div>
+
+      <div class="card card-focus" id="focusCard">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Com calma</p>
+            <h2 class="card-title">Uma coisinha agora</h2>
+          </div>
+          <span class="pill pill-rose" id="focusStatus">sem pressa</span>
+        </div>
+        <p class="focus-task" id="focusTask">Escolha uma coisinha lá embaixo ou despeje o que está na sua cabeça.</p>
+        <div class="focus-timer" aria-label="Temporizador suave">
+          <div class="timer-visual">
+            <svg class="timer-ring" viewBox="0 0 44 44">
+              <circle class="ring-bg" cx="22" cy="22" r="18"/>
+              <circle class="ring-fill timer-fill" id="timerFill" cx="22" cy="22" r="18"/>
+            </svg>
+            <span class="ring-text" id="timerText">10:00</span>
+          </div>
+          <div class="timer-controls">
+            <div class="timer-presets" id="timerPresets">
+              <button type="button" class="chip-btn" data-min="5">5 min</button>
+              <button type="button" class="chip-btn active" data-min="10">10 min</button>
+              <button type="button" class="chip-btn" data-min="15">15 min</button>
+              <button type="button" class="chip-btn" data-min="20">20 min</button>
+            </div>
+            <div class="timer-actions">
+              <button type="button" class="btn-primary-soft" id="timerToggle">Começar</button>
+              <button type="button" class="btn-ghost" id="timerReset">Recomeçar</button>
+            </div>
+          </div>
+        </div>
+        <p class="muted small-note">O tempo é só um carinho, não uma cobrança. Pode pausar quando quiser.</p>
+      </div>
+
+      <div class="card card-soft">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Como estou hoje?</p>
+            <h2 class="card-title">Meu ritmo</h2>
+          </div>
+          <span class="pill" id="energyLabel">leve</span>
+        </div>
+        <p class="muted">Escolha o que combina com sua energia. O app só ajusta a sugestão, sem cobrança.</p>
+        <div class="energy-row" id="energyRow">
+          <button type="button" class="energy-btn" data-energy="baixa"><span class="energy-emoji">🌿</span><span>Dia leve</span><small>1 a 2 coisinhas</small></button>
+          <button type="button" class="energy-btn active" data-energy="media"><span class="energy-emoji">🌸</span><span>Dia ok</span><small>até 3 coisinhas</small></button>
+          <button type="button" class="energy-btn" data-energy="alta"><span class="energy-emoji">✨</span><span>Dia com energia</span><small>até 5 coisinhas</small></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Tirar da cabeça</p>
+            <h2 class="card-title">Despejo mental</h2>
+          </div>
+          <span class="pill">alívio</span>
+        </div>
+        <p class="muted">Escreva tudo que está na sua cabeça, uma coisa por linha. Eu transformo em passinhos.</p>
+        <textarea class="notes-area dump-area" id="dumpArea" placeholder="Ex:&#10;Lavar a louça&#10;Mandar mensagem&#10;Comprar ração dos gatos" rows="4"></textarea>
+        <div class="dump-actions">
+          <button type="button" class="btn-primary-soft" id="dumpBtn">Transformar em passinhos</button>
+          <button type="button" class="btn-ghost" id="dumpClearBtn">Limpar</button>
+        </div>
       </div>
 
       <div class="card">
@@ -78,9 +144,13 @@
           </div>
           <span class="pill" id="todoCount">0/0</span>
         </div>
+        <p class="muted small-note" id="energyHint" style="margin-top:-4px;margin-bottom:10px;"></p>
         <ul class="todo-list" id="todoList"></ul>
+        <div class="more-tasks" id="moreTasksWrap" hidden>
+          <button type="button" class="btn-ghost btn-more" id="moreTasksBtn">Ver mais coisinhas</button>
+        </div>
         <form class="add-row" id="todoForm" autocomplete="off">
-          <input class="input" id="todoInput" type="text" placeholder="Adicionar uma tarefa..." maxlength="80" />
+          <input class="input" id="todoInput" type="text" placeholder="Adicionar uma coisinha..." maxlength="80" />
           <button class="btn-add" type="submit" aria-label="Adicionar tarefa">+</button>
         </form>
       </div>
