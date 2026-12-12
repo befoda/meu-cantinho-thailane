@@ -77,7 +77,7 @@ p, h1, h2, h3 { margin: 0; }
 
 /* tabs */
 .tabs {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
   margin-bottom: 18px;
   position: sticky; top: 8px; z-index: 10;
   padding: 6px; background: rgba(255,250,248,0.88);
@@ -86,11 +86,13 @@ p, h1, h2, h3 { margin: 0; }
 }
 .tab {
   display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 12px 6px; border-radius: 12px;
-  font-size: 12px; font-weight: 600; color: var(--ink-muted);
+  padding: 10px 4px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; color: var(--ink-muted);
   transition: all var(--transition);
-  min-height: 56px; justify-content: center;
+  min-height: 54px; justify-content: center;
+  min-width: 0;
 }
+.tab-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tab-icon { font-size: 18px; line-height: 1; }
 .tab:hover { background: var(--rose-pale); color: var(--rose-deep); }
 .tab.active {
@@ -301,15 +303,51 @@ p, h1, h2, h3 { margin: 0; }
   .card { padding: 18px 16px; }
   .hero-title { font-size: 34px; }
   .greeting-date { font-size: 21px; }
-  .tab { padding: 10px 4px; font-size: 11px; min-height: 52px; }
-  .tab-icon { font-size: 17px; }
+  .tab { padding: 10px 2px; font-size: 10px; min-height: 52px; gap: 3px; }
+  .tab-icon { font-size: 16px; }
+  .tab-label { font-size: 10px; }
+  .tabs { gap: 4px; padding: 5px; }
   .week-grid { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .day-chip { min-height: 76px; padding: 12px 2px; }
   .card-title { font-size: 20px; }
   .message-text { font-size: 18px; }
   .water-cups { gap: 8px; }
   .cup { width: 38px; height: 48px; }
+  .photo-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+}
+@media (max-width: 380px) {
+  .photo-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* cat photos */
+.btn-photo { cursor: pointer; }
+.photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+.photo-card {
+  position: relative; border-radius: 14px; overflow: hidden;
+  border: 1px solid #ecdfe3; background: #fbf6f7;
+  aspect-ratio: 1 / 1; box-shadow: var(--shadow-soft);
+}
+.photo-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-del {
+  position: absolute; top: 6px; right: 6px;
+  width: 28px; height: 28px; border-radius: 8px;
+  background: rgba(255,255,255,0.92); color: #b24e63;
+  border: 1px solid #ecd6db; font-size: 16px; line-height: 1;
+  display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+.photo-del:hover { background: #fdeef1; }
+.photo-empty {
+  grid-column: 1 / -1; padding: 26px 14px; text-align: center;
+  color: #b3a5aa; font-size: 14px; font-style: italic;
+  background: #fcf8f9; border: 1px dashed #eadde1; border-radius: 14px;
+}
+.photo-card .photo-cap {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 22px 8px 8px; font-size: 11px; color: #fff; font-weight: 600;
+  background: linear-gradient(transparent, rgba(60,30,40,0.45));
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
