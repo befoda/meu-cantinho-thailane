@@ -54,6 +54,9 @@
       <button class="tab" data-tab="sugestoes" aria-selected="false">
         <span class="tab-icon" aria-hidden="true">💡</span><span class="tab-label">Sugestões</span>
       </button>
+      <button class="tab" data-tab="spotify" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true">🎧</span><span class="tab-label">Spotify</span>
+      </button>
     </nav>
 
     <!-- HOJE -->
@@ -365,6 +368,37 @@
         <ul class="suggestion-list" id="suggestionList"></ul>
       </div>
     </section>
+
+    <section class="panel" id="panel-spotify">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Sua trilha</p>
+            <h2 class="card-title">Música para o seu cantinho</h2>
+          </div>
+          <span class="pill pill-rose" id="spotifyTitle">Nada carregado</span>
+        </div>
+        <p class="muted">Cole o link de uma playlist, álbum, faixa ou artista do Spotify. O player fica aqui dentro.</p>
+        <form class="spotify-form" id="spotifyForm" autocomplete="off">
+          <input class="input" id="spotifyUrl" type="url" placeholder="https://open.spotify.com/playlist/..." />
+          <button class="btn-primary-soft" type="submit">Salvar</button>
+        </form>
+        <p class="muted small-note" id="spotifyMsg" aria-live="polite"></p>
+        <div class="spotify-actions" id="spotifyActions" hidden>
+          <a class="btn-ghost" id="spotifyOpen" href="#" target="_blank" rel="noopener">Abrir no Spotify</a>
+          <button class="btn-ghost" id="spotifyClear" type="button">Remover</button>
+        </div>
+      </div>
+
+      <div class="card card-soft">
+        <div class="spotify-player" id="spotifyPlayer">
+          <div class="spotify-placeholder">
+            <p>Cole um link acima para começar.</p>
+            <p class="muted small-note">Precisa de internet para tocar. Offline, o player não carrega.</p>
+          </div>
+        </div>
+      </div>
+    </section>
     </main>
 
     <footer class="footer">
@@ -425,6 +459,7 @@
           <label class="toggle-row"><span>📝 Notas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="notas" /></label>
           <label class="toggle-row"><span>🐱 Gatinhos</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="gatos" /></label>
           <label class="toggle-row"><span>💡 Sugestões</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="sugestoes" /></label>
+          <label class="toggle-row"><span>🎧 Spotify</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="spotify" /></label>
         </div>
       </div>
 
