@@ -23,12 +23,15 @@
 
   <div class="app">
     <header class="hero">
-      <p class="eyebrow">feito com carinho para você</p>
+      <div class="hero-top-row">
+        <p class="eyebrow">feito com carinho para você</p>
+        <button class="settings-gear" id="openSettingsBtn" type="button" aria-label="Abrir ajustes" aria-haspopup="dialog">⚙️ <span class="gear-text">Ajustes</span></button>
+      </div>
       <h1 class="hero-title">Meu Cantinho <span class="hero-spark" aria-hidden="true">✦</span></h1>
       <p class="hero-sub">Um lugar leve para organizar o seu dia, seus cuidados e seus planos.</p>
       <div class="dedication">
         <span class="dedication-heart" aria-hidden="true">♥</span>
-        <span>Para <strong>Thailane</strong>, com amor.</span>
+        <span>Para <strong id="heroName">Thailane</strong>, com amor.</span>
       </div>
     </header>
 
@@ -296,9 +299,81 @@
     </main>
 
     <footer class="footer">
-      <p>Meu Cantinho · feito para a Thailane</p>
+      <p id="footerText">Meu Cantinho · feito para a Thailane</p>
       <button class="btn-ghost btn-tiny" id="installBtn" type="button" hidden>Instalar app</button>
     </footer>
+  </div>
+
+  <div class="settings-overlay" id="settingsOverlay" aria-hidden="true">
+    <div class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="settings-head">
+        <div>
+          <p class="card-eyebrow">Do seu jeitinho</p>
+          <h2 class="card-title" id="settingsTitle">Ajustes do cantinho</h2>
+        </div>
+        <button class="btn-ghost" id="closeSettingsBtn" type="button">Fechar</button>
+      </div>
+      <p class="muted" style="margin-bottom:14px;">Você manda aqui. Tudo fica salvo só neste aparelho.</p>
+
+      <div class="setting-group">
+        <p class="setting-label">Seu nome</p>
+        <input class="input" id="setName" type="text" maxlength="24" placeholder="Como você quer ser chamada?" />
+      </div>
+
+      <div class="setting-group">
+        <p class="setting-label">Tema</p>
+        <div class="choice-row" id="themeChoices">
+          <button type="button" class="choice-btn" data-theme="rose">Rosé</button>
+          <button type="button" class="choice-btn" data-theme="lavanda">Lavanda</button>
+          <button type="button" class="choice-btn" data-theme="pessego">Pêssego</button>
+          <button type="button" class="choice-btn" data-theme="noite">Noite</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <p class="setting-label">Tamanho da letra</p>
+        <div class="choice-row" id="fontChoices">
+          <button type="button" class="choice-btn" data-font="normal">Normal</button>
+          <button type="button" class="choice-btn" data-font="grande">Grande</button>
+          <button type="button" class="choice-btn" data-font="maior">Maior</button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <p class="setting-label">Leitura confortável</p>
+        <label class="toggle-row"><span>Texto mais espaçado e fácil de ler</span><input type="checkbox" id="setDyslexia" class="toggle-input" /></label>
+        <label class="toggle-row"><span>Menos movimento/animações</span><input type="checkbox" id="setMotion" class="toggle-input" /></label>
+        <label class="toggle-row"><span>Contraste mais forte</span><input type="checkbox" id="setContrast" class="toggle-input" /></label>
+      </div>
+
+      <div class="setting-group">
+        <p class="setting-label">Abas para mostrar</p>
+        <p class="muted small-note" style="margin-top:-2px;margin-bottom:10px;">Esconda o que você não usa. Dá para ligar de novo quando quiser.</p>
+        <div class="toggle-grid">
+          <label class="toggle-row"><span>☀️ Hoje</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="hoje" checked disabled /></label>
+          <label class="toggle-row"><span>🗓️ Semana</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="semana" /></label>
+          <label class="toggle-row"><span>🌸 Cuidados</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="autocuidado" /></label>
+          <label class="toggle-row"><span>📝 Notas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="notas" /></label>
+          <label class="toggle-row"><span>🐱 Gatinhos</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="gatos" /></label>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <p class="setting-label">Sua conta (seus dados)</p>
+        <div class="data-actions">
+          <button type="button" class="btn-ghost" id="exportBtn">Guardar cópia (baixar)</button>
+          <label class="btn-ghost btn-photo" for="importInput">Trazer cópia</label>
+          <input id="importInput" type="file" accept="application/json" hidden />
+        </div>
+        <p class="muted small-note">A cópia guarda suas tarefas, notas e fotos neste arquivo. Nada vai para a internet.</p>
+        <p class="muted small-note" id="settingsMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="setting-group setting-danger">
+        <p class="setting-label">Recomeçar</p>
+        <button type="button" class="btn-ghost btn-danger" id="resetAllBtn">Apagar tudo deste aparelho</button>
+      </div>
+    </div>
   </div>
 
   <script src="app.js"></script>
