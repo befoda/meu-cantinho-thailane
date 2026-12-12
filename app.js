@@ -136,6 +136,7 @@
       const target = tab.dataset.tab;
       tabs.forEach(t => { t.classList.toggle('active', t.dataset.tab === target); t.setAttribute('aria-selected', t.dataset.tab === target ? 'true' : 'false'); });
       panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+      if (target === 'spotify') renderSpotify();
     });
   });
 
@@ -825,7 +826,8 @@
     reading: false,
     reduceMotion: null, // null = follow system
     contrast: false,
-    tabs: { hoje: true, semana: true, autocuidado: true, notas: true, gatos: true, sugestoes: true }
+    tabs: { hoje: true, semana: true, autocuidado: true, notas: true, gatos: true, sugestoes: true, spotify: true },
+    spotifyUrl: ''
   };
   function loadSettings() {
     try {
@@ -836,6 +838,7 @@
       const merged = { ...DEFAULT_SETTINGS, ...parsed, tabs: { ...DEFAULT_SETTINGS.tabs, ...(parsed.tabs || {}) } };
       if (!['rose','lavanda','pessego','noite'].includes(merged.theme)) merged.theme = 'rose';
       if (!['normal','grande','maior'].includes(merged.font)) merged.font = 'normal';
+      if (typeof merged.spotifyUrl !== 'string') merged.spotifyUrl = '';
       merged.tabs.hoje = true; // always visible
       return merged;
     } catch {
@@ -866,7 +869,7 @@
     if (footer) footer.textContent = `Meu Cantinho · feito para ${name}`;
 
     // tabs visibility
-    const tabKeys = ['semana','autocuidado','notas','gatos','sugestoes'];
+    const tabKeys = ['semana','autocuidado','notas','gatos','sugestoes','spotify'];
     let visibleCount = 1; // hoje
     tabKeys.forEach(k => { if (settings.tabs[k]) visibleCount++; });
     if (visibleCount === 0) settings.tabs.hoje = true;
@@ -1094,6 +1097,67 @@
     save(); renderSuggestions();
   });
 
+  // --- Spotify ---
+  function parseSpotify(input){
+    const v = String(input || '').trim();
+    if (!v) return null;
+    const m = v.match(/(?:open\.spotify\.com\/(?:intl-[a-z-]+\/)?(track|album|playlist|artist|episode|show)\/|spotify:(track|album|playlist|artist|episode|show):)([A-Za-z0-9]+)/i);
+    if (!m) return null;
+    const type = (m[1] || m[2]).toLowerCase();
+    const id = m[3];
+    return { type, id, url: `https://open.spotify.com/${type}/${id}` };
+  }
+  function spotifyEmbed(parsed){
+    if (!parsed) return '';
+    return `https://open.spotify.com/embed/${parsed.type}/${parsed.id}?utm_source=generator&theme=0`;
+  }
+  function renderSpotify(loadNow){
+    const input = document.getElementById('spotifyUrl');
+    const msg = document.getElementById('spotifyMsg');
+    const player = document.getElementById('spotifyPlayer');
+    const actions = document.getElementById('spotifyActions');
+    const open = document.getElementById('spotifyOpen');
+    const title = document.getElementById('spotifyTitle');
+    const parsed = parseSpotify(settings.spotifyUrl);
+    if (input) input.value = settings.spotifyUrl || '';
+    if (!parsed) {
+      if (actions) actions.hidden = true;
+      if (title) title.textContent = 'Nada carregado';
+      if (player) player.innerHTML = '<div class="spotify-placeholder"><p>Cole um link acima para começar.</p><p class="muted small-note">Precisa de internet para tocar. Offline, o player não carrega.</p></div>';
+      return;
+    }
+    if (actions) actions.hidden = false;
+    if (open) open.href = parsed.url;
+    if (title) title.textContent = parsed.type === 'playlist' ? 'Playlist' : parsed.type === 'album' ? 'Álbum' : parsed.type === 'track' ? 'Faixa' : parsed.type === 'artist' ? 'Artista' : 'Player';
+    if (loadNow && navigator.onLine !== false) {
+      const h = (parsed.type === 'track' || parsed.type === 'episode') ? 152 : 352;
+      player.innerHTML = `<iframe title="Spotify" style="border-radius:14px" src="${spotifyEmbed(parsed)}" width="100%" height="${h}" frameborder="0" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+      if (msg) msg.textContent = 'Player carregado.';
+    } else {
+      player.innerHTML = `<div class="spotify-placeholder"><p>Player salvo.</p><p class="muted small-note">${navigator.onLine === false ? 'Você está offline. O player precisa de internet.' : 'Toque para carregar quando quiser.'}</p><button type="button" class="btn-primary-soft" id="spotifyPlay">Carregar player</button></div>`;
+      const play = document.getElementById('spotifyPlay');
+      if (play) play.addEventListener('click', () => renderSpotify(true));
+    }
+  }
+  document.getElementById('spotifyForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('spotifyUrl');
+    const parsed = parseSpotify(input.value);
+    if (!parsed) {
+      document.getElementById('spotifyMsg').textContent = 'Link inválido. Cole um link do Spotify (playlist, álbum, faixa ou artista).';
+      return;
+    }
+    settings.spotifyUrl = input.value.trim();
+    saveSettings();
+    renderSpotify(true);
+  });
+  document.getElementById('spotifyClear').addEventListener('click', () => {
+    settings.spotifyUrl = '';
+    saveSettings();
+    document.getElementById('spotifyMsg').textContent = '';
+    renderSpotify(false);
+  });
+
   // follow system reduced motion when user hasn't chosen explicitly
   try {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1113,5 +1177,6 @@
   renderCats();
   renderCatPhotos();
   renderSuggestions();
+  renderSpotify();
   renderTimer();
 })();
