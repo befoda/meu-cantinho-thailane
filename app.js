@@ -24,6 +24,14 @@
     { id: uid(), icon: '🧘', text: 'Um momento pra mim', done: false }
   ];
 
+  const DEFAULT_CATS = [
+    { id: uid(), icon: '🍽️', text: 'Colocar ração', done: false },
+    { id: uid(), icon: '💧', text: 'Trocar a água', done: false },
+    { id: uid(), icon: '🧼', text: 'Limpar a caixinha de areia', done: false },
+    { id: uid(), icon: '🧸', text: 'Brincar / carinho', done: false },
+    { id: uid(), icon: '💊', text: 'Remédio / antipulgas (se tiver)', done: false }
+  ];
+
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
   function todayKey() {
     const d = new Date();
@@ -62,6 +70,7 @@
       water: { date: todayKey(), cups: 0 },
       week: { start: weekStartKey(), selected: (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1), days: Array.from({length:7}, () => []) },
       care: { date: todayKey(), items: DEFAULT_CARE.map(x => ({...x, id: uid()})), cycles: 0, lastCycleDate: null },
+      cats: { date: todayKey(), items: DEFAULT_CATS.map(x => ({...x, id: uid()})), photos: [] },
       notes: ''
     };
   }
@@ -81,6 +90,13 @@
       state.care.date = todayKey();
       state.care.items = state.care.items.map(i => ({...i, done: false}));
     }
+    if (!state.cats) {
+      state.cats = { date: todayKey(), items: DEFAULT_CATS.map(x => ({...x, id: uid()})), photos: [] };
+    }
+    if (state.cats.date !== todayKey()) {
+      state.cats.date = todayKey();
+      state.cats.items = (state.cats.items || []).map(i => ({...i, done: false}));
+    }
     // reset week if new week
     const ws = weekStartKey();
     if (state.week.start !== ws) {
@@ -94,6 +110,8 @@
     if (!Array.isArray(state.care.items)) state.care.items = DEFAULT_CARE.map(x => ({...x, id: uid()}));
     if (typeof state.care.cycles !== 'number') state.care.cycles = 0;
     if (typeof state.notes !== 'string') state.notes = '';
+    if (!Array.isArray(state.cats.items)) state.cats.items = DEFAULT_CATS.map(x => ({...x, id: uid()}));
+    if (!Array.isArray(state.cats.photos)) state.cats.photos = [];
     save();
   }
 
@@ -347,6 +365,128 @@
     }, 400);
   });
 
+  // --- Cats ---
+  const catList = document.getElementById('catList');
+  function renderCats() {
+    const items = state.cats.items;
+    const total = items.length;
+    const done = items.filter(i=>i.done).length;
+    const pct = total === 0 ? 0 : Math.round((done/total)*100);
+    document.getElementById('catCount').textContent = `${done}/${total}`;
+    document.getElementById('catFill').style.width = pct + '%';
+    document.getElementById('catPercent').textContent = pct + '%';
+    if (items.length === 0) {
+      catList.innerHTML = '<li class="empty-state">Adicione um cuidado para os gatinhos.</li>';
+    } else {
+      catList.innerHTML = items.map(item => `
+        <li class="care-item ${item.done ? 'done' : ''}" data-id="${item.id}">
+          <button class="check-btn" data-action="toggle" aria-label="${item.done ? 'Desmarcar' : 'Concluir'}">${item.done ? '✓' : ''}</button>
+          <span class="care-icon" aria-hidden="true">${esc(item.icon || '🐱')}</span>
+          <span class="todo-text">${esc(item.text)}</span>
+          <button class="del-btn" data-action="delete" aria-label="Remover">×</button>
+        </li>`).join('');
+    }
+  }
+  catList.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    const li = btn.closest('[data-id]');
+    const id = li.dataset.id;
+    const item = state.cats.items.find(i => i.id === id);
+    if (!item) return;
+    if (btn.dataset.action === 'toggle') item.done = !item.done;
+    if (btn.dataset.action === 'delete') state.cats.items = state.cats.items.filter(i => i.id !== id);
+    save(); renderCats();
+  });
+  document.getElementById('catForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = document.getElementById('catInput');
+    const text = input.value.trim();
+    if (!text) return;
+    state.cats.items.push({ id: uid(), icon: '🐱', text, done: false });
+    input.value = ''; save(); renderCats();
+  });
+
+  // --- Cat photos ---
+  const catPhotos = document.getElementById('catPhotos');
+  const catPhotoHint = document.getElementById('catPhotoHint');
+  function renderCatPhotos() {
+    const photos = state.cats.photos || [];
+    if (photos.length === 0) {
+      catPhotos.innerHTML = '<div class="photo-empty">Nenhuma foto ainda. Toque em “+ Foto” para guardar um momento fofo 🐾</div>';
+      catPhotoHint.textContent = '';
+      return;
+    }
+    catPhotos.innerHTML = photos.map(p => `
+      <div class="photo-card" data-pid="${p.id}">
+        <img src="${p.data}" alt="Foto de gatinho" loading="lazy" />
+        <button class="photo-del" data-action="del-photo" aria-label="Remover foto">×</button>
+      </div>`).join('');
+    catPhotoHint.textContent = photos.length === 1 ? '1 foto salva neste aparelho.' : photos.length + ' fotos salvas neste aparelho.';
+  }
+  function readPhotoFile(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('img'));
+        img.onload = () => {
+          const max = 900;
+          let w = img.width, h = img.height;
+          if (w > max || h > max) {
+            if (w > h) { h = Math.round(h * max / w); w = max; }
+            else { w = Math.round(w * max / h); h = max; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#fff';
+          ctx.fillRect(0,0,w,h);
+          ctx.drawImage(img, 0, 0, w, h);
+          let data = canvas.toDataURL('image/jpeg', 0.82);
+          resolve(data);
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  document.getElementById('catPhotoInput').addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    catPhotoHint.textContent = 'Salvando foto...';
+    for (const file of files) {
+      try {
+        const data = await readPhotoFile(file);
+        state.cats.photos.unshift({ id: uid(), data, added: todayKey() });
+      } catch (err) {
+        console.warn('foto nao carregou', err);
+      }
+    }
+    // keep storage reasonable (max 24 photos)
+    if (state.cats.photos.length > 24) state.cats.photos = state.cats.photos.slice(0, 24);
+    try { save(); } catch (err) {
+      // storage full: drop oldest photos until it fits
+      while (state.cats.photos.length > 1) {
+        state.cats.photos.pop();
+        try { save(); break; } catch(e2) { /* keep trimming */ }
+      }
+      catPhotoHint.textContent = 'Memória cheia: algumas fotos antigas podem não caber.';
+    }
+    e.target.value = '';
+    renderCatPhotos();
+  });
+  catPhotos.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-action="del-photo"]');
+    if (!btn) return;
+    const card = btn.closest('[data-pid]');
+    if (!card) return;
+    if (!confirm('Remover esta foto?')) return;
+    state.cats.photos = state.cats.photos.filter(p => p.id !== card.dataset.pid);
+    save(); renderCatPhotos();
+  });
+
   // --- PWA install ---
   let deferredPrompt = null;
   const installBtn = document.getElementById('installBtn');
@@ -377,4 +517,6 @@
   renderWater();
   renderWeek();
   renderCare();
+  renderCats();
+  renderCatPhotos();
 })();
