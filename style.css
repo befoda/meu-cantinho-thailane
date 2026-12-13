@@ -561,6 +561,11 @@ body[data-theme="noite"] .suggestion-item { background:#2d2629; border-color:#44
 }
 
 
+/* tabs com 7 seções: rolagem horizontal */
+.tabs { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 0 0 auto; min-width: 64px; }
+
 /* spotify */
 .spotify-form { display: flex; gap: 10px; margin-top: 12px; }
 .spotify-form .input { flex: 1; min-width: 0; }
