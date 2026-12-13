@@ -131,13 +131,49 @@
   // --- Tabs ---
   const tabs = Array.from(document.querySelectorAll('.tab'));
   const panels = Array.from(document.querySelectorAll('.panel'));
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const target = tab.dataset.tab;
-      tabs.forEach(t => { t.classList.toggle('active', t.dataset.tab === target); t.setAttribute('aria-selected', t.dataset.tab === target ? 'true' : 'false'); });
-      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
-      if (target === 'spotify') renderSpotify();
+  function selectTab(target, options = {}) {
+    const nextTab = tabs.find(t => t.dataset.tab === target);
+    tabs.forEach(t => {
+      const on = t.dataset.tab === target;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+      if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
+    panels.forEach(p => {
+      const on = p.id === 'panel-' + target;
+      p.classList.toggle('active', on);
+      p.hidden = !on;
+    });
+    if (options.focus && nextTab) nextTab.focus();
+    if (target === 'spotify') renderSpotify();
+  }
+  tabs.forEach(tab => {
+    tab.setAttribute('role', 'tab');
+    tab.id = 'tab-' + tab.dataset.tab;
+    tab.setAttribute('aria-controls', 'panel-' + tab.dataset.tab);
+    tab.tabIndex = tab.classList.contains('active') ? 0 : -1;
+    if (tab.classList.contains('active')) tab.setAttribute('aria-current', 'page');
+    tab.addEventListener('click', () => selectTab(tab.dataset.tab));
+    tab.addEventListener('keydown', (event) => {
+      const keys = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+      if (!keys.includes(event.key)) return;
+      event.preventDefault();
+      const visible = tabs.filter(t => t.style.display !== 'none');
+      const index = visible.indexOf(tab);
+      let next = index;
+      if (event.key === 'ArrowRight') next = (index + 1) % visible.length;
+      if (event.key === 'ArrowLeft') next = (index - 1 + visible.length) % visible.length;
+      if (event.key === 'Home') next = 0;
+      if (event.key === 'End') next = visible.length - 1;
+      selectTab(visible[next].dataset.tab, { focus: true });
+    });
+  });
+  panels.forEach(p => {
+    p.setAttribute('role', 'tabpanel');
+    p.setAttribute('aria-labelledby', 'tab-' + p.id.replace('panel-', ''));
+    p.tabIndex = 0;
+    p.hidden = !p.classList.contains('active');
   });
 
   // --- Greeting ---
@@ -173,7 +209,9 @@
   function renderEnergy() {
     const level = state.energy.level;
     document.querySelectorAll('.energy-btn').forEach(btn => {
-      btn.classList.toggle('active', btn.dataset.energy === level);
+      const on = btn.dataset.energy === level;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     document.getElementById('energyLabel').textContent = energyName();
     const hint = document.getElementById('energyHint');
@@ -599,7 +637,7 @@
     const n = state.care.cycles || 0;
     if (n === 0) { wrap.innerHTML = '<span class="cycle-empty">Complete seus cuidados para ganhar um coração.</span>'; return; }
     const show = Math.min(n, 30);
-    let html = Array.from({length: show}, () => '<span class="cycle-heart">♥</span>').join('');
+    let html = Array.from({length: show}, () => '<svg class="cycle-heart" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg>').join('');
     if (n > show) html += `<span class="muted" style="font-size:13px;margin-left:4px;">+${n-show}</span>`;
     wrap.innerHTML = html;
   }
@@ -880,10 +918,7 @@
     });
     // if current active tab hidden, go to hoje
     const activeTab = tabs.find(t => t.classList.contains('active'));
-    if (activeTab && activeTab.style.display === 'none') {
-      tabs.forEach(t => { const on = t.dataset.tab === 'hoje'; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true':'false'); });
-      panels.forEach(p => p.classList.toggle('active', p.id === 'panel-hoje'));
-    }
+    if (activeTab && activeTab.style.display === 'none') selectTab('hoje');
   }
 
   function syncSettingsUI() {

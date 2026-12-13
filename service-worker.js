@@ -1,4 +1,4 @@
-const CACHE_NAME = 'meu-cantinho-v7';
+const CACHE_NAME = 'meu-cantinho-v8';
 const ASSETS = [
   './',
   './index.html',

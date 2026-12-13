@@ -17,6 +17,52 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="5" width="18" height="16" rx="3"/>
+      <path d="M3 10h18M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2M14 17h2"/>
+    </symbol>
+    <symbol id="i-flower" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 21c0-4 0-6-3-8 2-1 2.5-2 3-4 .5 2 1 3 3 4-3 2-3 4-3 8Z"/>
+      <path d="M12 12c-3.5 0-5-2-5-4 0-2.5 2.2-4.5 5-4.5S17 5.5 17 8c0 2-1.5 4-5 4Z"/>
+    </symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 3h11l3 3v15H5z"/><path d="M16 3v3h3M8 11h8M8 15h8M8 19h5"/>
+    </symbol>
+    <symbol id="i-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 9 4 5l4 2a8 8 0 0 1 8 0l4-2-1 4v8a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V9Z"/>
+      <path d="M9 13h.01M15 13h.01M12 16v1M10 18c.6.7 1.4 1 2 1s1.4-.3 2-1"/>
+    </symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 18h6M10 21h4"/>
+      <path d="M12 3a6 6 0 0 0-3 11c.6.4 1 1.2 1 2h4c0-.8.4-1.6 1-2a6 6 0 0 0-3-11Z"/>
+    </symbol>
+    <symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2"/>
+      <rect x="3" y="14" width="4" height="6" rx="2"/>
+      <rect x="17" y="14" width="4" height="6" rx="2"/>
+    </symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10"/>
+      <circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>
+    </symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 4c-8 0-14 4-14 10a6 6 0 0 0 6 6c6 0 10-6 8-16Z"/>
+      <path d="M4 20c2-6 6-9 11-11"/>
+    </symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8Z"/>
+      <path d="M19 17l.7 2.1L22 20l-2.3.9L19 23l-.7-2.1L16 20l2.3-.9Z"/>
+    </symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+      <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9Z"/>
+    </symbol>
+  </svg>
+
   <div class="bg-blobs" aria-hidden="true">
     <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
   </div>
@@ -25,37 +71,37 @@
     <header class="hero">
       <div class="hero-top-row">
         <p class="eyebrow">feito com carinho para você</p>
-        <button class="settings-gear" id="openSettingsBtn" type="button" aria-label="Abrir ajustes" aria-haspopup="dialog">⚙️ <span class="gear-text">Ajustes</span></button>
+        <button class="settings-gear" id="openSettingsBtn" type="button" aria-label="Abrir ajustes" aria-haspopup="dialog"><svg class="gear-icon" aria-hidden="true"><use href="#i-settings"/></svg><span class="gear-text">Ajustes</span></button>
       </div>
-      <h1 class="hero-title">Meu Cantinho <span class="hero-spark" aria-hidden="true">✦</span></h1>
+      <h1 class="hero-title">Meu Cantinho <svg class="hero-spark" aria-hidden="true"><use href="#i-spark"/></svg></h1>
       <p class="hero-sub">Um lugar leve para organizar o seu dia, seus cuidados e seus planos.</p>
       <div class="dedication">
-        <span class="dedication-heart" aria-hidden="true">♥</span>
+        <svg class="dedication-heart" aria-hidden="true"><use href="#i-heart"/></svg>
         <span>Para <strong id="heroName">Thailane</strong>, com amor.</span>
       </div>
     </header>
 
-    <nav class="tabs" aria-label="Seções">
+    <nav class="tabs" aria-label="Seções" role="tablist">
       <button class="tab active" data-tab="hoje" aria-selected="true">
-        <span class="tab-icon" aria-hidden="true">☀️</span><span class="tab-label">Hoje</span>
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-sun"/></svg></span><span class="tab-label">Hoje</span>
       </button>
       <button class="tab" data-tab="semana" aria-selected="false">
-        <span class="tab-icon" aria-hidden="true">🗓️</span><span class="tab-label">Semana</span>
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-calendar"/></svg></span><span class="tab-label">Semana</span>
       </button>
       <button class="tab" data-tab="autocuidado" aria-selected="false">
-        <span class="tab-icon" aria-hidden="true">🌸</span><span class="tab-label">Cuidados</span>
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-flower"/></svg></span><span class="tab-label">Cuidados</span>
       </button>
       <button class="tab" data-tab="notas" aria-selected="false">
-        <span class="tab-icon" aria-hidden="true">📝</span><span class="tab-label">Notas</span>
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-note"/></svg></span><span class="tab-label">Notas</span>
       </button>
       <button class="tab" data-tab="gatos" aria-selected="false">
-        <span class="tab-icon" aria-hidden="true">🐱</span><span class="tab-label">Gatinhos</span>
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-cat"/></svg></span><span class="tab-label">Gatinhos</span>
       </button>
       <button class="tab" data-tab="sugestoes" aria-selected="false">
-        <span class="tab-icon" aria-hidden="true">💡</span><span class="tab-label">Sugestões</span>
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-bulb"/></svg></span><span class="tab-label">Sugestões</span>
       </button>
       <button class="tab" data-tab="spotify" aria-selected="false">
-        <span class="tab-icon" aria-hidden="true">🎧</span><span class="tab-label">Spotify</span>
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-headphones"/></svg></span><span class="tab-label">Spotify</span>
       </button>
     </nav>
 
@@ -123,9 +169,9 @@
         </div>
         <p class="muted">Escolha o que combina com sua energia. O app só ajusta a sugestão, sem cobrança.</p>
         <div class="energy-row" id="energyRow">
-          <button type="button" class="energy-btn" data-energy="baixa"><span class="energy-emoji">🌿</span><span>Dia leve</span><small>1 a 2 coisinhas</small></button>
-          <button type="button" class="energy-btn active" data-energy="media"><span class="energy-emoji">🌸</span><span>Dia ok</span><small>até 3 coisinhas</small></button>
-          <button type="button" class="energy-btn" data-energy="alta"><span class="energy-emoji">✨</span><span>Dia com energia</span><small>até 5 coisinhas</small></button>
+          <button type="button" class="energy-btn" data-energy="baixa"><span class="energy-icon" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span><span>Dia leve</span><small>1 a 2 coisinhas</small></button>
+          <button type="button" class="energy-btn active" data-energy="media"><span class="energy-icon" aria-hidden="true"><svg><use href="#i-flower"/></svg></span><span>Dia ok</span><small>até 3 coisinhas</small></button>
+          <button type="button" class="energy-btn" data-energy="alta"><span class="energy-icon" aria-hidden="true"><svg><use href="#i-spark"/></svg></span><span>Dia com energia</span><small>até 5 coisinhas</small></button>
         </div>
       </div>
 
@@ -453,13 +499,13 @@
         <p class="setting-label">Abas para mostrar</p>
         <p class="muted small-note" style="margin-top:-2px;margin-bottom:10px;">Esconda o que você não usa. Dá para ligar de novo quando quiser.</p>
         <div class="toggle-grid">
-          <label class="toggle-row"><span>☀️ Hoje</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="hoje" checked disabled /></label>
-          <label class="toggle-row"><span>🗓️ Semana</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="semana" /></label>
-          <label class="toggle-row"><span>🌸 Cuidados</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="autocuidado" /></label>
-          <label class="toggle-row"><span>📝 Notas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="notas" /></label>
-          <label class="toggle-row"><span>🐱 Gatinhos</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="gatos" /></label>
-          <label class="toggle-row"><span>💡 Sugestões</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="sugestoes" /></label>
-          <label class="toggle-row"><span>🎧 Spotify</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="spotify" /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-sun"/></svg>Hoje</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="hoje" checked disabled /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-calendar"/></svg>Semana</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="semana" /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-flower"/></svg>Cuidados</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="autocuidado" /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-note"/></svg>Notas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="notas" /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-cat"/></svg>Gatinhos</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="gatos" /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-bulb"/></svg>Sugestões</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="sugestoes" /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-headphones"/></svg>Spotify</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="spotify" /></label>
         </div>
       </div>
 
