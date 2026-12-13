@@ -171,7 +171,10 @@
     }
     if (options.focus && nextTab) nextTab.focus();
     if (target === 'spotify') renderSpotify();
-    if (target === 'treino') renderTraining();
+    if (target === 'treino') {
+      renderTraining();
+      renderExercicios();
+    }
   }
   tabs.forEach(tab => {
     tab.setAttribute('role', 'tab');
@@ -1294,6 +1297,55 @@
     }
   }
 
+  // --- Treino caseiro com imagens ---
+  const EXERCICIOS = [
+    { id: 'agachamento-cadeira', nome: 'Agachamento p/ cadeira', img: 'img/exercicios/agachamento-cadeira.svg', series: '3 x 10–12', pausa: '60 s', como: 'Fique de pé com a cadeira atrás. Desça controlando até encostar levemente na cadeira, sem sentar. Joelhos na direção dos pés. Suba apertando o glúteo.' },
+    { id: 'flexao-parede', nome: 'Flexão na parede', img: 'img/exercicios/flexao-parede.svg', series: '3 x 8–12', pausa: '60 s', como: 'Mãos na parede na altura do peito. Corpo em linha reta. Dobre cotovelos até o peito chegar perto e empurre de volta. Quanto mais alto o apoio, mais fácil.' },
+    { id: 'ponte-gluteo', nome: 'Ponte de glúteo', img: 'img/exercicios/ponte-gluteo.svg', series: '3 x 12–15', pausa: '45 s', como: 'Deitada, joelhos dobrados, pés no chão. Empurre calcanhares e suba o quadril até alinhar joelhos e ombros. Aperte o glúteo, desça devagar.' },
+    { id: 'remada-garrafa-mochila', nome: 'Remada com garrafa', img: 'img/exercicios/remada-garrafa-mochila.svg', series: '3 x 10–12', pausa: '60 s', como: 'Segure garrafa/mochila com as duas mãos. Tronco inclinado, costas retas. Puxe cotovelos para trás, apertando as escápulas. Desça controlando.' },
+    { id: 'elevacao-panturrilha', nome: 'Panturrilha', img: 'img/exercicios/elevacao-panturrilha.svg', series: '2 x 15–20', pausa: '30 s', como: 'De pé, mãos na parede. Suba na ponta dos pés, pare 1 s, desça em 3 s. Pode apoiar na cadeira.' },
+    { id: 'prancha-joelhos', nome: 'Prancha', img: 'img/exercicios/prancha-joelhos.svg', series: '3 x 15–30 s', pausa: '45 s', como: 'Antebraços no chão, corpo reto da cabeça aos joelhos. Barriga contraída, respire normalmente. Pare se a lombar afundar.' },
+    { id: 'dead-bug', nome: 'Dead bug', img: 'img/exercicios/dead-bug.svg', series: '2 x 8 por lado', pausa: '45 s', como: 'Deitada, braços e joelhos no ar. Desça braço oposto e perna oposta sem tocar o chão. Lombar colada no chão.' }
+  ];
+
+  let exerciciosDone = JSON.parse(localStorage.getItem('meu-cantinho-exercicios-done') || '[]');
+
+  function renderExercicios() {
+    const grid = document.getElementById('exercicioGrid');
+    const legs = document.getElementById('exercicioLegs');
+    if (!grid) return;
+    grid.innerHTML = EXERCICIOS.map((ex, i) => `
+      <div class="exercicio-card" data-id="${ex.id}">
+        <div class="exercicio-img"><img src="${ex.img}" alt="${ex.nome}" /></div>
+        <div class="exercicio-nome">${ex.nome}</div>
+        <div style="font-size:11px;color:#7a6a70;text-align:center;margin-bottom:4px;">${ex.series} · ${ex.pausa}</div>
+        <button class="exercicio-check" data-action="toggle-ex" data-id="${ex.id}" aria-label="${ex.done ? 'Desmarcar' : 'Concluir'}">${exerciciosDone.includes(ex.id) ? '✓' : ''}</button>
+      </div>
+    `).join('');
+    legs.innerHTML = EXERCICIOS.map(ex => `
+      <div style="padding:10px 0;border-bottom:1px solid #eadde1;">
+        <div style="font-weight:700;color:#d46a8c;font-size:13px;margin-bottom:4px;">${ex.nome}</div>
+        <div style="font-size:13px;line-height:1.5;color:#3d2e33;">${ex.como}</div>
+      </div>
+    `).join('');
+  }
+
+  const exGrid = document.getElementById('exercicioGrid');
+  if (exGrid) {
+    exGrid.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-action="toggle-ex"]');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    if (exerciciosDone.includes(id)) {
+      exerciciosDone = exerciciosDone.filter(x => x !== id);
+    } else {
+      exerciciosDone.push(id);
+    }
+    localStorage.setItem('meu-cantinho-exercicios-done', JSON.stringify(exerciciosDone));
+    renderExercicios();
+    });
+  }
+
   // --- Spotify ---
   function parseSpotify(input){
     const v = String(input || '').trim();
@@ -1407,6 +1459,7 @@
   renderCatPhotos();
   renderSuggestions();
   renderTraining();
+  renderExercicios();
   fetchTreinoBernardo();
   renderSpotify();
   renderTimer();

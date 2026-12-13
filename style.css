@@ -565,6 +565,17 @@ body[data-theme="noite"] .suggestion-item { background:#2d2629; border-color:#44
 }
 
 
+/* exercícios caseiros */
+.exercicio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 10px; }
+.exercicio-card { background: #fff; border: 1px solid #eadde1; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.exercicio-img { width: 70px; height: 70px; border-radius: 12px; background: #fbf6f7; border: 1px solid #ecdfe3; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.exercicio-img svg { width: 44px; height: 44px; color: #d46a8c; }
+.exercicio-nome { font-size: 12px; font-weight: 700; color: #3d2e33; text-align: center; line-height: 1.3; }
+.exercicio-check { width: 30px; height: 30px; border-radius: 8px; border: 2px solid #d8c5cc; background: #fff; color: #fff; font-size: 14px; display: inline-flex; align-items: center; justify-content: center; transition: all .2s ease; cursor: pointer; }
+.exercicio-check.done { background: #d46a8c; border-color: #d46a8c; }
+.exercicio-legs { display: none; margin-top: 10px; border-top: 1px solid #eadde1; padding-top: 10px; }
+.exercicio-legs.show { display: block; }
+
 /* tabs com 7 seções: rolagem horizontal */
 .tabs { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .tabs::-webkit-scrollbar { display: none; }
