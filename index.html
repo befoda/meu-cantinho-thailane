@@ -61,6 +61,10 @@
     <symbol id="i-heart" viewBox="0 0 24 24" fill="currentColor" stroke="none">
       <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 4.6-7 9-7 9Z"/>
     </symbol>
+    <symbol id="i-treino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 5h14v14H5z"/>
+      <path d="M9 9h6M9 15h6"/>
+    </symbol>
   </svg>
 
   <div class="bg-blobs" aria-hidden="true">
@@ -96,6 +100,9 @@
       </button>
       <button class="tab" data-tab="gatos" aria-selected="false">
         <span class="tab-icon" aria-hidden="true"><svg><use href="#i-cat"/></svg></span><span class="tab-label">Gatinhos</span>
+      </button>
+      <button class="tab" data-tab="treino" aria-selected="false">
+        <span class="tab-icon" aria-hidden="true"><svg><use href="#i-treino"/></svg></span><span class="tab-label">Treino</span>
       </button>
       <button class="tab" data-tab="sugestoes" aria-selected="false">
         <span class="tab-icon" aria-hidden="true"><svg><use href="#i-bulb"/></svg></span><span class="tab-label">Sugestões</span>
@@ -382,6 +389,75 @@
       </div>
     </section>
 
+    <!-- TREINO -->
+    <section class="panel" id="panel-treino">
+      <div class="card card-soft">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Treino</p>
+            <h2 class="card-title">Sua rotina em jogo</h2>
+          </div>
+          <span class="pill" id="trainLevel">Nível 1</span>
+        </div>
+        <div class="train-stats">
+          <div><b id="trainXp">0</b><span>XP total</span></div>
+          <div><b id="trainStreak">0</b><span>dias seguidos</span></div>
+          <div><b id="trainWeek">0/3</b><span>meta da semana</span></div>
+        </div>
+        <div class="train-xpbar"><span id="trainXpBar"></span></div>
+        <p class="muted small-note" id="trainNext"></p>
+        <div class="train-weekbar"><span id="trainWeekBar"></span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Registrar treino</p>
+            <h2 class="card-title">Registrar sessão</h2>
+          </div>
+        </div>
+        <form class="train-form" id="trainForm" autocomplete="off">
+          <select class="input" id="trainType" aria-label="Tipo de treino">
+            <option>Musculação</option>
+            <option>Futsal</option>
+            <option>Cardio</option>
+            <option>Mobilidade</option>
+            <option>Outro</option>
+          </select>
+          <input class="input" id="trainDate" type="date" aria-label="Data do treino" />
+          <input class="input" id="trainMinutes" type="number" min="5" max="300" step="5" placeholder="Minutos" aria-label="Duração em minutos" />
+          <select class="input" id="trainIntensity" aria-label="Intensidade">
+            <option value="leve">Leve</option>
+            <option value="media" selected>Média</option>
+            <option value="forte">Forte</option>
+          </select>
+          <button class="btn-primary-soft" type="submit">Registrar +XP</button>
+        </form>
+        <p class="muted small-note" id="trainMsg" aria-live="polite"></p>
+      </div>
+
+      <div class="card card-soft">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Marcos</p>
+            <h2 class="card-title">Conquistas</h2>
+          </div>
+          <span class="pill" id="trainBadgeCount">0/6</span>
+        </div>
+        <div class="badge-grid" id="trainBadges"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <p class="card-eyebrow">Histórico</p>
+            <h2 class="card-title">Últimos treinos</h2>
+          </div>
+        </div>
+        <ul class="train-history" id="trainHistory"></ul>
+      </div>
+    </section>
+
     <!-- SUGESTÕES -->
     <section class="panel" id="panel-sugestoes">
       <div class="card">
@@ -504,6 +580,7 @@
           <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-flower"/></svg>Cuidados</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="autocuidado" /></label>
           <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-note"/></svg>Notas</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="notas" /></label>
           <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-cat"/></svg>Gatinhos</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="gatos" /></label>
+          <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-treino"/></svg>Treino</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="treino" /></label>
           <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-bulb"/></svg>Sugestões</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="sugestoes" /></label>
           <label class="toggle-row"><span class="toggle-label"><svg class="toggle-icon" aria-hidden="true"><use href="#i-headphones"/></svg>Spotify</span><input type="checkbox" class="toggle-input tab-toggle" data-tabtoggle="spotify" /></label>
         </div>

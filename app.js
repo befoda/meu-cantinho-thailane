@@ -71,6 +71,7 @@
       week: { start: weekStartKey(), selected: (new Date().getDay() === 0 ? 6 : new Date().getDay() - 1), days: Array.from({length:7}, () => []) },
       care: { date: todayKey(), items: DEFAULT_CARE.map(x => ({...x, id: uid()})), cycles: 0, lastCycleDate: null },
       cats: { date: todayKey(), items: DEFAULT_CATS.map(x => ({...x, id: uid()})), photos: [] },
+      training: { sessions: [], badges: [] },
       notes: '',
       energy: { date: todayKey(), level: 'media' },
       calendar: { month: todayKey().slice(0,7), selected: todayKey(), byDate: {} },
@@ -116,6 +117,9 @@
     if (typeof state.notes !== 'string') state.notes = '';
     if (!Array.isArray(state.cats.items)) state.cats.items = DEFAULT_CATS.map(x => ({...x, id: uid()}));
     if (!Array.isArray(state.cats.photos)) state.cats.photos = [];
+    if (!state.training || typeof state.training !== 'object') state.training = { sessions: [], badges: [] };
+    if (!Array.isArray(state.training.sessions)) state.training.sessions = [];
+    if (!Array.isArray(state.training.badges)) state.training.badges = [];
     if (!state.energy || state.energy.date !== todayKey()) state.energy = { date: todayKey(), level: (state.energy && state.energy.level) || 'media' };
     if (!['baixa','media','alta'].includes(state.energy.level)) state.energy.level = 'media';
     if (!state.ui) state.ui = { showAllTasks: false, lastVisit: todayKey() };
@@ -140,13 +144,34 @@
       t.tabIndex = on ? 0 : -1;
       if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
     });
+    const outgoing = panels.find(p => p.classList.contains('active') && !p.hidden);
     panels.forEach(p => {
       const on = p.id === 'panel-' + target;
       p.classList.toggle('active', on);
-      p.hidden = !on;
     });
+    const incoming = document.getElementById('panel-' + target);
+    if (outgoing) {
+      outgoing.classList.add('panel-exit');
+      outgoing.addEventListener('transitionend', function hideOutgoing() {
+        outgoing.hidden = true;
+        outgoing.classList.remove('panel-exit');
+        outgoing.removeEventListener('transitionend', hideOutgoing);
+      }, { once: true });
+    }
+    if (incoming) {
+      incoming.hidden = false;
+      incoming.classList.add('panel-enter');
+      requestAnimationFrame(() => {
+        incoming.classList.add('panel-enter-done');
+        incoming.addEventListener('animationend', function endEnter() {
+          incoming.classList.remove('panel-enter', 'panel-enter-done');
+          incoming.removeEventListener('animationend', endEnter);
+        }, { once: true });
+      });
+    }
     if (options.focus && nextTab) nextTab.focus();
     if (target === 'spotify') renderSpotify();
+    if (target === 'treino') renderTraining();
   }
   tabs.forEach(tab => {
     tab.setAttribute('role', 'tab');
@@ -890,9 +915,23 @@
   function systemPrefersReducedMotion() {
     try { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; }
   }
+  let lastTheme = null;
   function applySettings() {
     const body = document.body;
-    body.dataset.theme = settings.theme || 'rose';
+    const nextTheme = settings.theme || 'rose';
+    if (lastTheme !== null && lastTheme !== nextTheme && !systemPrefersReducedMotion()) {
+      body.classList.add('theme-fading');
+      body.style.opacity = 0;
+      requestAnimationFrame(() => {
+        body.dataset.theme = nextTheme;
+        body.style.opacity = '';
+        body.classList.remove('theme-fading');
+        lastTheme = nextTheme;
+      });
+    } else {
+      body.dataset.theme = nextTheme;
+      lastTheme = nextTheme;
+    }
     if (settings.font && settings.font !== 'normal') body.dataset.font = settings.font; else delete body.dataset.font;
     if (settings.reading) body.dataset.reading = 'comfort'; else delete body.dataset.reading;
     const reduce = settings.reduceMotion === null ? systemPrefersReducedMotion() : !!settings.reduceMotion;
@@ -1028,6 +1067,14 @@
       if (!incomingState) throw new Error('sem dados');
       // basic validation
       if (!incomingState.today || !incomingState.care || !incomingState.week) throw new Error('incompleto');
+      // mesclar treino enviado pelo Bernardo (sem apagar o dela)
+      if (incomingState.training && Array.isArray(incomingState.training.sessions)) {
+        const existentes = new Set(state.training.sessions.map(s => s.id));
+        for (const s of incomingState.training.sessions) {
+          if (!existentes.has(s.id)) state.training.sessions.push({ ...s });
+        }
+        state.training.badges = [];
+      }
       // backup current before overwrite
       try {
         const backup = { app:'meu-cantinho', version:1, exportedAt:new Date().toISOString(), settings, state };
@@ -1132,6 +1179,121 @@
     save(); renderSuggestions();
   });
 
+  // --- Treino ---
+  const TRAIN_GOAL = 3;
+  const TRAIN_LEVEL_XP = 100;
+  const TRAIN_BADGES = [
+    { id: 'first', title: 'Primeiro treino', desc: '1 sessão registrada' },
+    { id: 'ten', title: 'Dez treinos', desc: '10 sessões no total' },
+    { id: 'streak3', title: 'Três dias seguidos', desc: 'Sequência de 3 dias' },
+    { id: 'week3', title: 'Semana em dia', desc: '3 treinos na semana' },
+    { id: 'level5', title: 'Nível 5', desc: 'Alcance o nível 5' },
+    { id: 'variety', title: 'Variedade', desc: '3 modalidades diferentes' }
+  ];
+
+  function trainXp(minutes, intensity) {
+    const bonus = intensity === 'forte' ? 15 : intensity === 'leve' ? 5 : 10;
+    return 10 + Math.round(minutes / 2) + bonus;
+  }
+  function trainTotalXp() {
+    return state.training.sessions.reduce((sum, s) => sum + (Number(s.xp) || 0), 0);
+  }
+  function trainLevel(total) { return Math.floor(total / TRAIN_LEVEL_XP) + 1; }
+  function trainWeekCount() {
+    const start = weekStartKey();
+    const today = todayKey();
+    return state.training.sessions.filter(s => s.date >= start && s.date <= today).length;
+  }
+  function trainStreak() {
+    const days = new Set(state.training.sessions.map(s => s.date));
+    const d = new Date();
+    const key = (x) => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+    if (!days.has(key(d))) d.setDate(d.getDate() - 1);
+    let count = 0;
+    while (days.has(key(d))) { count++; d.setDate(d.getDate() - 1); }
+    return count;
+  }
+  function unlockBadges(total, level, streak, weekCount) {
+    const unlocked = new Set(state.training.badges);
+    const types = new Set(state.training.sessions.map(s => s.type));
+    if (state.training.sessions.length >= 1) unlocked.add('first');
+    if (state.training.sessions.length >= 10) unlocked.add('ten');
+    if (streak >= 3) unlocked.add('streak3');
+    if (weekCount >= 3) unlocked.add('week3');
+    if (level >= 5) unlocked.add('level5');
+    if (types.size >= 3) unlocked.add('variety');
+    state.training.badges = Array.from(unlocked);
+    return unlocked;
+  }
+  function renderTraining() {
+    const history = document.getElementById('trainHistory');
+    if (!history) return;
+    const total = trainTotalXp();
+    const level = trainLevel(total);
+    const progress = total % TRAIN_LEVEL_XP;
+    const streak = trainStreak();
+    const week = trainWeekCount();
+    const unlocked = unlockBadges(total, level, streak, week);
+
+    document.getElementById('trainLevel').textContent = `Nível ${level}`;
+    document.getElementById('trainXp').textContent = total;
+    document.getElementById('trainStreak').textContent = streak;
+    document.getElementById('trainWeek').innerHTML = `${week}<span>/${TRAIN_GOAL}</span>`;
+    document.getElementById('trainXpBar').style.width = progress + '%';
+    document.getElementById('trainWeekBar').style.width = Math.min(100, week / TRAIN_GOAL * 100) + '%';
+    document.getElementById('trainNext').textContent = `${TRAIN_LEVEL_XP - progress} XP para o nível ${level + 1}`;
+    document.getElementById('trainBadgeCount').textContent = `${unlocked.size}/${TRAIN_BADGES.length}`;
+    document.getElementById('trainBadges').innerHTML = TRAIN_BADGES.map(b => `
+      <div class="badge ${unlocked.has(b.id) ? 'on' : ''}">
+        <b>${b.title}</b><small>${b.desc}</small>
+      </div>`).join('');
+
+    const sessions = [...state.training.sessions]
+      .sort((a, b) => (b.date + String(b.created || '')).localeCompare(a.date + String(a.created || '')))
+      .slice(0, 6);
+    history.innerHTML = sessions.length ? sessions.map(s => `
+      <li data-id="${s.id}">
+        <span class="train-history-date">${shortDate(s.date)}</span>
+        <span class="train-history-main"><b>${esc(s.type)}</b><small>${s.minutes} min · ${s.intensity}</small></span>
+        <span class="train-history-xp">+${s.xp} XP</span>
+        <button class="del-btn" data-action="del-train" aria-label="Remover treino">×</button>
+      </li>`).join('') : '<li class="empty-state">Nenhum treino registrado ainda. Comece pelo de hoje.</li>';
+    save();
+  }
+
+  function shortDate(key){
+    const [y,m,d] = key.split('-').map(Number);
+    return new Date(y, m-1, d).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace(/\./g,'');
+  }
+
+  // --- Treino enviado pelo Bernardo (chega automaticamente, sem importar) ---
+  const TREINO_BERNARDO_URL = 'https://raw.githubusercontent.com/befoda/meu-cantinho-thailane/main/treino-enviado-por-bernardo.json';
+  async function fetchTreinoBernardo() {
+    try {
+      const res = await fetch(TREINO_BERNARDO_URL, { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !Array.isArray(data.sessions)) return;
+      const existentes = new Set(state.training.sessions.map(x => x.id));
+      let adicionou = false;
+      for (const sess of data.sessions) {
+        if (!existentes.has(sess.id)) {
+          state.training.sessions.push({ ...sess });
+          existentes.add(sess.id);
+          adicionou = true;
+        }
+      }
+      if (adicionou) {
+        save();
+        renderTraining();
+        const el = document.getElementById('trainMsg');
+        if (el) el.textContent = 'Um treino do Bernardo acabou de chegar para você!';
+      }
+    } catch (e) {
+      // silencioso: o arquivo pode não existir ainda
+    }
+  }
+
   // --- Spotify ---
   function parseSpotify(input){
     const v = String(input || '').trim();
@@ -1174,6 +1336,38 @@
       if (play) play.addEventListener('click', () => renderSpotify(true));
     }
   }
+  // --- Treino UI ---
+  const trainForm = document.getElementById('trainForm');
+  if (trainForm) {
+    const trainDate = document.getElementById('trainDate');
+    trainDate.value = todayKey();
+    trainDate.max = todayKey();
+    trainForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const type = document.getElementById('trainType').value;
+      const minutes = Number(document.getElementById('trainMinutes').value);
+      const intensity = document.getElementById('trainIntensity').value;
+      const date = trainDate.value || todayKey();
+      const msg = document.getElementById('trainMsg');
+      if (!minutes || minutes < 5 || minutes > 300) { msg.textContent = 'Informe uma duração entre 5 e 300 minutos.'; return; }
+      if (date > todayKey()) { msg.textContent = 'A data não pode ser no futuro.'; return; }
+      const xp = trainXp(minutes, intensity);
+      state.training.sessions.push({ id: uid(), date, type, minutes, intensity, xp, created: Date.now() });
+      save();
+      renderTraining();
+      document.getElementById('trainMinutes').value = '';
+      msg.textContent = `+${xp} XP registrado. ${trainStreak()} dia${trainStreak() === 1 ? '' : 's'} seguido${trainStreak() === 1 ? '' : 's'}.`;
+    });
+    document.getElementById('trainHistory').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-action="del-train"]');
+      if (!btn) return;
+      const li = btn.closest('[data-id]');
+      if (!li || !confirm('Remover este treino?')) return;
+      state.training.sessions = state.training.sessions.filter(s => s.id !== li.dataset.id);
+      save(); renderTraining();
+    });
+  }
+
   document.getElementById('spotifyForm').addEventListener('submit', (e) => {
     e.preventDefault();
     const input = document.getElementById('spotifyUrl');
@@ -1212,6 +1406,8 @@
   renderCats();
   renderCatPhotos();
   renderSuggestions();
+  renderTraining();
+  fetchTreinoBernardo();
   renderSpotify();
   renderTimer();
 })();

@@ -682,3 +682,66 @@ p { text-wrap: pretty; }
     transition-duration: .001ms !important;
   }
 }
+/* ===== Fluidez: trocas de painel e tema ===== */
+@media (prefers-reduced-motion: no-preference) {
+  .panel {
+    transition: opacity 240ms cubic-bezier(.2,.8,.2,1), transform 240ms cubic-bezier(.2,.8,.2,1);
+  }
+  .panel-enter {
+    opacity: 0;
+    transform: translateY(6px);
+    pointer-events: none;
+  }
+  .panel-enter.panel-enter-done {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .panel-exit {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms ease;
+  }
+  .panel-entering > .card,
+  .panel-entering > .card-soft,
+  .panel-entering > .card-message {
+    animation: fadeUp 450ms cubic-bezier(.2,.8,.2,1) both;
+  }
+  .panel-entering > .card:nth-child(2) { animation-delay: 50ms; }
+  .panel-entering > .card:nth-child(3) { animation-delay: 90ms; }
+  .panel-entering > .card:nth-child(4) { animation-delay: 120ms; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+  body.theme-fading {
+    transition: opacity 160ms ease;
+    pointer-events: none;
+  }
+}
+
+/* Estados de press em alvos de toque */
+button:active,
+.choice-btn:active,
+.tab:active,
+.cal-day:active,
+.day-chip:active,
+.energy-btn:active,
+.chip-btn:active {
+  transform: scale(0.97);
+  transition: transform 70ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-enter, .panel-enter.panel-enter-done, .panel-exit, body.theme-fading,
+  .panel-entering > .card, .panel-entering > .card-soft, .panel-entering > .card-message {
+    transition: none !important;
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: auto !important;
+  }
+  @keyframes fadeUp { from { opacity: 1; transform: none; } to { opacity: 1; transform: none; } }
+}
+
+
